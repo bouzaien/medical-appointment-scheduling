@@ -35,6 +35,12 @@ public class PatientsRecord_C {
    // méthode utilitaire pour construire une liste de String à partir d'une liste de Patients
    //-------------------------------------------------------------------------------------
 
+   /** Reloads the list from the database, e.g. when the screen is opened after changes made on another one. */
+   public void refresh () {
+      presentation.initialize (this, getPatientsNames ()) ;
+      presentation.disableActionOnSelection () ;
+   }
+
    private List<String> getPatientsNames () {
       List<String> patients = new ArrayList<String> () ;
       for (Patient patient : abstraction.getPatients ()) {

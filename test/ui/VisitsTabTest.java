@@ -67,6 +67,19 @@ class VisitsTabTest extends AppTest {
         assertThat(rows()).hasSize(32).doesNotContain(row);
     }
 
+    @Test
+    void renamingAPatientShowsInTheVisits() throws Exception {
+        openTab("Patients");
+        search("isaiah");
+        selectRow("Knight Isaiah");
+        press("edit");
+        type("firstNameField", "Isaac");
+        dialogPress("ok");
+
+        openTab("Visits");
+        assertThat(rows()).anyMatch(r -> r.endsWith("Isaac Knight")).noneMatch(r -> r.endsWith("Isaiah Knight"));
+    }
+
     private static String doctorLabel() throws Exception {
         return (String) scalar("select nom || ' ' || prenom from medecin order by medecin_id limit 1");
     }

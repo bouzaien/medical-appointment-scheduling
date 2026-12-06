@@ -97,8 +97,16 @@ public class Main extends Application {
             tabs.getSelectionModel ().select ((Tab) now.getUserData ()) ;
          }
       }) ;
-      tabs.getSelectionModel ().selectedItemProperty ().addListener ((obs, old, tab) ->
-            nav.getToggles ().stream ().filter (t -> t.getUserData () == tab).findFirst ().ifPresent (nav::selectToggle)) ;
+      // each screen reloads its list when opened, so a change made elsewhere (a patient renamed,
+      // a visit added) shows up everywhere
+      Runnable [] refresh = {patientsRecord_C::refresh, doctorsRecord_C::refresh, visitesRecord_C::refresh, prescriptionsRecord_C::refresh} ;
+      tabs.getSelectionModel ().selectedItemProperty ().addListener ((obs, old, tab) -> {
+         nav.getToggles ().stream ().filter (t -> t.getUserData () == tab).findFirst ().ifPresent (nav::selectToggle) ;
+         int i = tabs.getTabs ().indexOf (tab) ;
+         if (old != null && i >= 0) {
+            refresh [i].run () ;
+         }
+      }) ;
       nav.selectToggle (nav.getToggles ().get (0)) ;
 
       Region spacer = new Region () ;

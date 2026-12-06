@@ -39,6 +39,12 @@ public class DoctorRecord_C {
    // méthode utilitaire pour construire une liste de String à partir d'une liste de Docteurs
    //-------------------------------------------------------------------------------------
 
+   /** Reloads the list from the database, e.g. when the screen is opened after changes made on another one. */
+   public void refresh () {
+      presentation.initialize (this, getDoctorsNames ()) ;
+      presentation.disableActionOnSelection () ;
+   }
+
    private List<String> getDoctorsNames () {
       List<String> doctors = new ArrayList<String> () ;
       for (Doctor doctor : abstraction.getDoctors ()) {
