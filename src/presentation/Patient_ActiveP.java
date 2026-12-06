@@ -66,13 +66,13 @@ public class Patient_ActiveP extends Stage {
       Label firstNameTitle = new Label ("First Name : ") ;
       Label attachmentTitle = new Label ("Attachement : ") ;
       Label referentTitle = new Label ("Referent Doctor :") ;
-      socialSecurityNumberField = new TextField () ;
+      socialSecurityNumberField = new TextField () ; socialSecurityNumberField.setId ("socialSecurityNumberField") ;
       genderRadio = new HBox () ;
-      lastNameField = new TextField () ;
-      firstNameField = new TextField () ;
-      datePicker = new DatePicker () ;
-      maleRB = new RadioButton("M") ;
-      femaleRB = new RadioButton("F") ;
+      lastNameField = new TextField () ; lastNameField.setId ("lastNameField") ;
+      firstNameField = new TextField () ; firstNameField.setId ("firstNameField") ;
+      datePicker = new DatePicker () ; datePicker.setId ("datePicker") ;
+      maleRB = new RadioButton("M") ; maleRB.setId ("maleRB") ;
+      femaleRB = new RadioButton("F") ; femaleRB.setId ("femaleRB") ;
 
       GridPane patientPane = new GridPane () ;
       patientPane.addRow (0, socialSecurityNumberTitle, socialSecurityNumberField) ;
@@ -88,7 +88,7 @@ public class Patient_ActiveP extends Stage {
       patientPane.addRow (3, lastNameTitle, lastNameField);
       patientPane.addRow (4, firstNameTitle, firstNameField);
       
-      attachmentChoice = new ChoiceBox<String> () ;
+      attachmentChoice = new ChoiceBox<String> () ; attachmentChoice.setId ("attachmentChoice") ;
 
       attachmentChoice.getSelectionModel ().select (currentAttachmentIndex) ;
       attachmentChoice.getSelectionModel ().selectedItemProperty().addListener (new ChangeListener<String> () {
@@ -101,7 +101,7 @@ public class Patient_ActiveP extends Stage {
 
       patientPane.addRow (5, attachmentTitle, attachmentChoice) ;
       
-      referentDoctorChoice = new ChoiceBox<String> () ;
+      referentDoctorChoice = new ChoiceBox<String> () ; referentDoctorChoice.setId ("referentDoctorChoice") ;
       referentDoctorChoice.getSelectionModel ().select (currentReferentDoctorIndex) ;
       //Un ChangeListener est un objet qui peut être ajouté à n'importe quelle propriété de n'importe quel objet.
       //Il permet de détecter un changement de cette propriété et de déclencher une action lors de ce changement.
@@ -120,7 +120,7 @@ public class Patient_ActiveP extends Stage {
       // composant pour organiser les boutons OK et Cancel // le choix du FlowPane est arbitraire
       FlowPane buttons = new FlowPane () ;
       // bouton associé à l'abandon du dialogue
-      Button cancelButton = new Button () ;
+      Button cancelButton = new Button () ; cancelButton.setId ("cancel") ;
       cancelButton.setText ("Cancel") ;
       // association de l'action au clic sur le bouton via un gestionnaire d'événement
            cancelButton.setOnAction (new EventHandler<ActionEvent> () {
@@ -130,7 +130,7 @@ public class Patient_ActiveP extends Stage {
          }
       }) ;
       // bouton associé au succès du dialogue
-      Button okButton = new Button () ;
+      Button okButton = new Button () ; okButton.setId ("ok") ;
       okButton.setText ("OK") ;
       // association de l'action au clic sur le bouton via un gestionnaire d'événement
       okButton.setOnAction (new EventHandler<ActionEvent> () {
@@ -222,6 +222,10 @@ public class Patient_ActiveP extends Stage {
    
    public String getDateOfBirth () {
       LocalDate date = datePicker.getValue () ;
+      // the date of birth is optional: without this check, OK did nothing when it was empty
+      if (date == null) {
+         return null ;
+      }
       return (date.getDayOfMonth ()+"/"+date.getMonthValue ()+"/"+date.getYear ()) ;
    }
    

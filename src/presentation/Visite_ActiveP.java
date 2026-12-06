@@ -61,10 +61,10 @@ public class Visite_ActiveP extends Stage {
       Label doctorTitle = new Label ("Doctor: ") ;
       
 
-      datePicker = new DatePicker () ;
-      priceField = new TextField () ;
-      patientChoice = new ChoiceBox<String> () ;
-      doctorChoice = new ChoiceBox<String> () ;
+      datePicker = new DatePicker () ; datePicker.setId ("datePicker") ;
+      priceField = new TextField () ; priceField.setId ("priceField") ;
+      patientChoice = new ChoiceBox<String> () ; patientChoice.setId ("patientChoice") ;
+      doctorChoice = new ChoiceBox<String> () ; doctorChoice.setId ("doctorChoice") ;
      
       
 
@@ -114,7 +114,7 @@ public class Visite_ActiveP extends Stage {
       // composant pour organiser les boutons OK et Cancel // le choix du FlowPane est arbitraire
       FlowPane buttons = new FlowPane () ;
       // bouton associé à l'abandon du dialogue
-      Button cancelButton = new Button () ;
+      Button cancelButton = new Button () ; cancelButton.setId ("cancel") ;
       cancelButton.setText ("Cancel") ;
       // association de l'action au clic sur le bouton via un gestionnaire d'événement
            cancelButton.setOnAction (new EventHandler<ActionEvent> () {
@@ -124,7 +124,7 @@ public class Visite_ActiveP extends Stage {
          }
       }) ;
       // bouton associé au succès du dialogue
-      Button okButton = new Button () ;
+      Button okButton = new Button () ; okButton.setId ("ok") ;
       okButton.setText ("OK") ;
       // association de l'action au clic sur le bouton via un gestionnaire d'événement
       okButton.setOnAction (new EventHandler<ActionEvent> () {

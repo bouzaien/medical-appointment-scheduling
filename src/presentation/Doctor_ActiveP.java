@@ -62,12 +62,12 @@ public class Doctor_ActiveP extends Stage {
       Label rppsTitle = new Label ("Rpps : ") ;
       Label telTitle = new Label ("Phone number :") ;
       Label addressTitle = new Label ("Address :") ;
-      telField = new TextField () ;
-      lastNameField = new TextField () ;
-      firstNameField = new TextField () ;
-      specialityField = new TextField () ;
-      rppsField = new TextField () ;
-      addressField = new TextField () ;
+      telField = new TextField () ; telField.setId ("telField") ;
+      lastNameField = new TextField () ; lastNameField.setId ("lastNameField") ;
+      firstNameField = new TextField () ; firstNameField.setId ("firstNameField") ;
+      specialityField = new TextField () ; specialityField.setId ("specialityField") ;
+      rppsField = new TextField () ; rppsField.setId ("rppsField") ;
+      addressField = new TextField () ; addressField.setId ("addressField") ;
 
       GridPane doctorPane = new GridPane () ;
       doctorPane.addRow (3, rppsTitle,rppsField);
@@ -81,7 +81,7 @@ public class Doctor_ActiveP extends Stage {
       // composant pour organiser les boutons OK et Cancel // le choix du FlowPane est arbitraire
       FlowPane buttons = new FlowPane () ;
       // bouton associé à l'abandon du dialogue
-      Button cancelButton = new Button () ;
+      Button cancelButton = new Button () ; cancelButton.setId ("cancel") ;
       cancelButton.setText ("Cancel") ;
       // association de l'action au clic sur le bouton via un gestionnaire d'événement
            cancelButton.setOnAction (new EventHandler<ActionEvent> () {
@@ -91,7 +91,7 @@ public class Doctor_ActiveP extends Stage {
          }
       }) ;
       // bouton associé au succès du dialogue
-      Button okButton = new Button () ;
+      Button okButton = new Button () ; okButton.setId ("ok") ;
       okButton.setText ("OK") ;
       // association de l'action au clic sur le bouton via un gestionnaire d'événement
       okButton.setOnAction (new EventHandler<ActionEvent> () {

@@ -154,7 +154,7 @@ private Doctor create (String rpps, String lastName,
    public List<Doctor> findAll () throws MedicalRecordException {
       try {
          List<Doctor> doctors = new ArrayList<> () ;
-         String sql = "select * from medecin order by prenom" ;
+         String sql = "select * from medecin order by prenom, nom, medecin_id" ;
          Connection conn = DBUtil.getConnection () ;
          PreparedStatement ps = conn.prepareStatement (sql) ;
          ResultSet rs = ps.executeQuery () ;

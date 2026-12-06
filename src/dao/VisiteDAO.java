@@ -46,7 +46,7 @@ public class VisiteDAO {
          // Insertion du nouveau patient
          PreparedStatement ps1 = conn.prepareStatement (sql) ;
          
-         ps1.setDate (3, (java.sql.Date)date);
+         ps1.setDate (3, new java.sql.Date (date.getTime ()));
         
          
          ps1.setFloat (4, price) ;
@@ -99,13 +99,13 @@ public class VisiteDAO {
    public static Visite find (Date date, Patient patient, Doctor doctor) throws MedicalRecordException {
       try {
          Visite visite = null ;
-         String sql = "select * from visite where medecin=? OR patient=? OR date_visite=?" ;
+         String sql = "select * from visite where medecin=? and patient=? and date_visite=?" ;
          
          Connection conn = DBUtil.getConnection () ;
          PreparedStatement ps = conn.prepareStatement (sql) ;
          ps.setInt (1, (int)doctor.getDoctorID());
          ps.setInt (2, (int)patient.getPatientID());
-         ps.setDate(3, (java.sql.Date)date );
+         ps.setDate (3, new java.sql.Date (date.getTime ())) ;
          ResultSet rs = ps.executeQuery () ;
          while (rs.next ()) {
 
@@ -134,7 +134,7 @@ public class VisiteDAO {
    public List<Visite> findAll () throws MedicalRecordException {
       try {
          List<Visite> visites = new ArrayList<> () ;
-         String sql = "select * from visite order by date_visite" ;
+         String sql = "select * from visite order by date_visite, medecin, patient" ;
          Connection conn = DBUtil.getConnection () ;
          PreparedStatement ps = conn.prepareStatement (sql) ;
          ResultSet rs = ps.executeQuery () ;
@@ -179,7 +179,7 @@ public class VisiteDAO {
          PreparedStatement ps = conn.prepareStatement (sql) ;
          ps.setFloat (1, price) ;
          
-         ps.setDate (4, (java.sql.Date) date) ;
+         ps.setDate (4, new java.sql.Date (date.getTime ())) ;
          
          if(doctor == null)
            ps.setNull(2, java.sql.Types.INTEGER);
@@ -214,7 +214,7 @@ public class VisiteDAO {
          PreparedStatement ps = conn.prepareStatement (sql) ;
          ps.setInt (1, doctor.getDoctorID()) ;
          ps.setInt (2, patient.getPatientID()) ;
-         ps.setDate (3, (java.sql.Date) date) ;
+         ps.setDate (3, new java.sql.Date (date.getTime ())) ;
          ps.executeUpdate () ;
          ps.close () ;
          conn.close () ;

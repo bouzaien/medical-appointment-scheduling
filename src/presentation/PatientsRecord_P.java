@@ -55,7 +55,7 @@ public class PatientsRecord_P extends Tab {
       // liste des noms des patients à lister
       patientsNames = FXCollections.observableArrayList (patients) ;
       // remplissage du widget de présentation des noms avec la liste des noms des docteurs
-      patientsList = new ListView<String> (patientsNames) ;
+      patientsList = new ListView<String> (patientsNames) ; patientsList.setId ("list") ;
       patientsList.setPrefWidth (360);
       
       FilteredList<String> filteredData = new FilteredList<> (patientsNames,p -> true) ;
@@ -65,7 +65,11 @@ public class PatientsRecord_P extends Tab {
          public void changed (ObservableValue < ? extends String> ov, String old_val, String new_val) {
             if (! patientsList.getSelectionModel ().isEmpty ()) {
                // on essaie de trouver l'index de l'élément sélectionné
-               currentIndex = patientsList.getSelectionModel ().getSelectedIndex () ;
+               // the list shows a filtered + sorted view: map the selected row back to its index
+               // in the full list, which is how the controller looks it up
+               SortedList<String> view = (SortedList<String>) patientsList.getItems () ;
+               FilteredList<String> filtered = (FilteredList<String>) view.getSource () ;
+               currentIndex = filtered.getSourceIndex (view.getSourceIndex (patientsList.getSelectionModel ().getSelectedIndex ())) ;
                // on le transfère au contrôle pour mémorisation
                control.selectPatient (currentIndex) ;
             } else {
@@ -79,7 +83,7 @@ public class PatientsRecord_P extends Tab {
    // ajout de boutons New/Edit/Delete et des gestionnaires d'événements associés
       // c'est à chaque fois le controleur associé qui va gérer l'action à déclencher
       FlowPane buttons = new FlowPane () ;
-      TextField txt = new TextField();
+      TextField txt = new TextField(); txt.setId ("search") ;
       txt.setPromptText("Search..");
       // 2. Set the filter Predicate whenever the filter changes.
       txt.textProperty().addListener((observable, oldValue, newValue) -> {
@@ -109,7 +113,7 @@ public class PatientsRecord_P extends Tab {
       // 5. Add sorted (and filtered) data to the table.
       patientsList.setItems(sortedData);
       
-      Button newPatientButton = new Button () ;
+      Button newPatientButton = new Button () ; newPatientButton.setId ("new") ;
       newPatientButton.setPrefWidth (120);
       
 
@@ -121,7 +125,7 @@ public class PatientsRecord_P extends Tab {
          }
       }) ;
       
-      editPatientButton = new Button () ;editPatientButton.setPrefWidth (120);
+      editPatientButton = new Button () ; editPatientButton.setId ("edit") ;editPatientButton.setPrefWidth (120);
       editPatientButton.setText ("Edit Patient...") ;
       editPatientButton.setOnAction (new EventHandler<ActionEvent> () {
          @Override
@@ -130,7 +134,7 @@ public class PatientsRecord_P extends Tab {
          }
       }) ;
       
-      deletePatientButton = new Button () ;deletePatientButton.setPrefWidth(120) ;
+      deletePatientButton = new Button () ; deletePatientButton.setId ("delete") ;deletePatientButton.setPrefWidth(120) ;
       deletePatientButton.setText ("Delete") ;
       deletePatientButton.setOnAction (new EventHandler<ActionEvent> () {
          @Override

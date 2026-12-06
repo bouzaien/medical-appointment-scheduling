@@ -55,7 +55,7 @@ public class VisitesRecord_P extends Tab {
       // remplissage du widget de présentation des noms avec la liste des noms des docteurs
       
       
-      visitesList = new ListView<String> ( visitesNames) ;
+      visitesList = new ListView<String> ( visitesNames) ; visitesList.setId ("list") ;
       visitesList.setPrefWidth (360);
 
      
@@ -66,7 +66,11 @@ public class VisitesRecord_P extends Tab {
          public void changed (ObservableValue < ? extends String> ov, String old_val, String new_val) {
             if (! visitesList.getSelectionModel ().isEmpty ()) {
                // on essaie de trouver l'index de l'élément sélectionné
-               currentIndex = visitesList.getSelectionModel ().getSelectedIndex () ;
+               // the list shows a filtered + sorted view: map the selected row back to its index
+               // in the full list, which is how the controller looks it up
+               SortedList<String> view = (SortedList<String>) visitesList.getItems () ;
+               FilteredList<String> filtered = (FilteredList<String>) view.getSource () ;
+               currentIndex = filtered.getSourceIndex (view.getSourceIndex (visitesList.getSelectionModel ().getSelectedIndex ())) ;
                // on le transfère au contrôle pour mémorisation
                control.selectVisite (currentIndex) ;
             } else {
@@ -81,7 +85,7 @@ public class VisitesRecord_P extends Tab {
       FlowPane buttons = new FlowPane () ;
       
       FilteredList<String> filteredData = new FilteredList<> (visitesNames,p -> true) ;
-      TextField txt = new TextField();
+      TextField txt = new TextField(); txt.setId ("search") ;
       txt.setPromptText("Search..");
       // 2. Set the filter Predicate whenever the filter changes.
       txt.textProperty().addListener((observable, oldValue, newValue) -> {
@@ -112,7 +116,7 @@ public class VisitesRecord_P extends Tab {
       visitesList.setItems(sortedData);
       
       
-      Button newVisiteButton = new Button () ;
+      Button newVisiteButton = new Button () ; newVisiteButton.setId ("new") ;
       newVisiteButton.setText ("New Visite...") ;
       newVisiteButton.setPrefWidth (120);
 
@@ -122,7 +126,7 @@ public class VisitesRecord_P extends Tab {
             control.createVisite () ;
          }
       }) ;
-      editVisiteButton = new Button () ;
+      editVisiteButton = new Button () ; editVisiteButton.setId ("edit") ;
       editVisiteButton.setText ("Edit Visite...") ;
       editVisiteButton.setPrefWidth (120);
 
@@ -132,7 +136,7 @@ public class VisitesRecord_P extends Tab {
             control.editVisite () ;
          }
       }) ;
-      deleteVisiteButton = new Button () ;
+      deleteVisiteButton = new Button () ; deleteVisiteButton.setId ("delete") ;
       deleteVisiteButton.setText ("Delete...");
       deleteVisiteButton.setPrefWidth (120);
 

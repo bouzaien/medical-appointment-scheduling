@@ -80,12 +80,12 @@ public class Prescription_ActiveP extends Stage {
       Label dateTitle = new Label ("date_visite : ") ;
       Label medecinTitle = new Label ("medecin : ") ;
       Label patientTitle = new Label ("patient :") ;
-      medicamentField = new TextField () ;
+      medicamentField = new TextField () ; medicamentField.setId ("medicamentField") ;
 
-      dureeField = new TextField () ;
-      modalitesField = new TextField () ;
-      posologieField = new TextField() ;
-      datePicker = new DatePicker () ;
+      dureeField = new TextField () ; dureeField.setId ("dureeField") ;
+      modalitesField = new TextField () ; modalitesField.setId ("modalitesField") ;
+      posologieField = new TextField() ; posologieField.setId ("posologieField") ;
+      datePicker = new DatePicker () ; datePicker.setId ("datePicker") ;
 
 
       GridPane prescriptionPane = new GridPane () ;
@@ -99,7 +99,7 @@ public class Prescription_ActiveP extends Stage {
       prescriptionPane.addRow (6, posologieTitle, posologieField);
 
 
-      patientChoice = new ChoiceBox<String> () ;
+      patientChoice = new ChoiceBox<String> () ; patientChoice.setId ("patientChoice") ;
 
       patientChoice.getSelectionModel ().select (currentpatientIndex) ;
       patientChoice.getSelectionModel ().selectedItemProperty().addListener (new ChangeListener<String> () {
@@ -112,7 +112,7 @@ public class Prescription_ActiveP extends Stage {
 
       prescriptionPane.addRow (1, patientTitle, patientChoice) ;
 
-      doctorChoice = new ChoiceBox<String> () ;
+      doctorChoice = new ChoiceBox<String> () ; doctorChoice.setId ("doctorChoice") ;
       doctorChoice.getSelectionModel ().select (currentdoctorIndex) ;
       //Un ChangeListener est un objet qui peut être ajouté à n'importe quelle propriété de n'importe quel objet.
       //Il permet de détecter un changement de cette propriété et de déclencher une action lors de ce changement.
@@ -131,7 +131,7 @@ public class Prescription_ActiveP extends Stage {
       // composant pour organiser les boutons OK et Cancel // le choix du FlowPane est arbitraire
       FlowPane buttons = new FlowPane () ;
       // bouton associé à l'abandon du dialogue
-      Button cancelButton = new Button () ;
+      Button cancelButton = new Button () ; cancelButton.setId ("cancel") ;
       cancelButton.setText ("Cancel") ;
       // association de l'action au clic sur le bouton via un gestionnaire d'événement
       cancelButton.setOnAction (new EventHandler<ActionEvent> () {
@@ -141,13 +141,21 @@ public class Prescription_ActiveP extends Stage {
          }
       }) ;
       // bouton associé au succès du dialogue
-      Button okButton = new Button () ;
+      Button okButton = new Button () ; okButton.setId ("ok") ;
       okButton.setText ("OK") ;
       // association de l'action au clic sur le bouton via un gestionnaire d'événement
       okButton.setOnAction (new EventHandler<ActionEvent> () {
          @Override
          public void handle (ActionEvent event) {
-            handleOK () ;
+            try {
+               handleOK () ;
+            } catch (MedicalRecordException | NumberFormatException e) {
+               // invalid input or database error: keep the dialog open and say why
+               javafx.scene.control.Alert alert = new javafx.scene.control.Alert (javafx.scene.control.Alert.AlertType.ERROR,
+                     "Impossible d'enregistrer la prescription : " + e.getMessage ()) ;
+               alert.initOwner (Prescription_ActiveP.this) ;
+               alert.show () ;
+            }
          }
       }) ;
       // ajout des boutons dans le container
@@ -169,36 +177,25 @@ public class Prescription_ActiveP extends Stage {
    //-------------------------------------------------------------------------------------
    // rempli le contenu de l'affichage avec les bonnes valeurs
    //-------------------------------------------------------------------------------------
-   public void update ( String medicament, Visite visite, Date date, int duree,float posologie, String modalites,
-         List<String> patients, List<String> doctors ) {
+   public void update (String medicament, Date date, int duree, float posologie, String modalites,
+         List<String> patients, List<String> doctors, String patient, String doctor) {
 
       medicamentField.setText (medicament) ;
-      dureeField.setText(Integer.toString  (duree)) ;
-      posologieField.setText(Float.toString(posologie) );
-      modalitesField.setText (modalites);
+      dureeField.setText (Integer.toString (duree)) ;
+      posologieField.setText (Float.toString (posologie)) ;
+      modalitesField.setText (modalites) ;
+      datePicker.setValue (date == null ? null
+            : Instant.ofEpochMilli (date.getTime ()).atZone (ZoneId.systemDefault ()).toLocalDate ()) ;
 
-      LocalDate datee = Instant.ofEpochMilli(date.getTime()).atZone(ZoneId.systemDefault()).toLocalDate();
-      datePicker.setValue (datee) ;
-
-      if (visite.getPatient () != null) {
-         currentpatientIndex = patients.indexOf (visite.getPatient ()) ;
-      } else {
-         currentpatientIndex = patients.size () ;
-      }
+      // preselect the prescription's patient and doctor (the lists hold their labels)
       ObservableList<String> patientsNames = FXCollections.observableArrayList (patients) ;
-      patients.add (null) ;
       patientChoice.setItems (patientsNames) ;
+      currentpatientIndex = (patient == null) ? -1 : patients.indexOf (patient) ;
       patientChoice.getSelectionModel ().select (currentpatientIndex) ;
 
-      if (visite.getDoctor() != null) { 
-         currentdoctorIndex = doctors.indexOf (visite.getDoctor()) ;
-      } else {
-         currentdoctorIndex = doctors.size () ;
-      }
       ObservableList<String> doctorsNames = FXCollections.observableArrayList (doctors) ;
-      doctorsNames.add (null) ;
-
       doctorChoice.setItems (doctorsNames) ;
+      currentdoctorIndex = (doctor == null) ? -1 : doctors.indexOf (doctor) ;
       doctorChoice.getSelectionModel ().select (currentdoctorIndex) ;
    }
 
@@ -216,6 +213,10 @@ public class Prescription_ActiveP extends Stage {
       return (modalitesField.getText ()) ;
    }
 
+   public LocalDate getDateValue () {
+      return datePicker.getValue () ;
+   }
+
    public Date getDate () {
       Date datte = java.sql.Date.valueOf (datePicker.getValue ()) ;
       return datte;
@@ -223,12 +224,6 @@ public class Prescription_ActiveP extends Stage {
    }
    public String getDuree () {
       return(dureeField.getText ());
-   }
-   public Visite getVisite() throws MedicalRecordException {
-      VisiteDAO visiteDAO = new VisiteDAO() ;
-      Date datte = java.sql.Date.valueOf (datePicker.getValue ()) ;
-
-      return visiteDAO.find (datte, patient.find(currentpatientIndex), doctor.find (currentdoctorIndex));
    }
 
 

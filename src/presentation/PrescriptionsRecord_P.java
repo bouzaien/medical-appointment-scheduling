@@ -49,7 +49,7 @@ public class PrescriptionsRecord_P extends Tab {
       // liste des noms des patients à lister
       PrescriptionsNames = FXCollections.observableArrayList (Prescriptions) ;
       // remplissage du widget de présentation des noms avec la liste des noms des docteurs
-      PrescriptionsList = new ListView<String> (PrescriptionsNames) ;
+      PrescriptionsList = new ListView<String> (PrescriptionsNames) ; PrescriptionsList.setId ("list") ;
       PrescriptionsList.setPrefWidth (360);
       // ajout d'un listener sur la liste pour savoir quand un patient est sélectionné ou pas
       PrescriptionsList.getSelectionModel().selectedItemProperty().addListener (new ChangeListener<String> () {
@@ -57,7 +57,11 @@ public class PrescriptionsRecord_P extends Tab {
          public void changed (ObservableValue < ? extends String> ov, String old_val, String new_val) {
             if (! PrescriptionsList.getSelectionModel ().isEmpty ()) {
                // on essaie de trouver l'index de l'élément sélectionné
-               currentIndex = PrescriptionsList.getSelectionModel ().getSelectedIndex () ;
+               // the list shows a filtered + sorted view: map the selected row back to its index
+               // in the full list, which is how the controller looks it up
+               SortedList<String> view = (SortedList<String>) PrescriptionsList.getItems () ;
+               FilteredList<String> filtered = (FilteredList<String>) view.getSource () ;
+               currentIndex = filtered.getSourceIndex (view.getSourceIndex (PrescriptionsList.getSelectionModel ().getSelectedIndex ())) ;
                // on le transfère au contrôle pour mémorisation
                control.selectPrescription (currentIndex) ;
             } else {
@@ -72,7 +76,7 @@ public class PrescriptionsRecord_P extends Tab {
       FlowPane buttons = new FlowPane () ;
       
       FilteredList<String> filteredData = new FilteredList<> (PrescriptionsNames,p -> true) ;
-      TextField txt = new TextField();
+      TextField txt = new TextField(); txt.setId ("search") ;
       txt.setPromptText("Search..");
       // 2. Set the filter Predicate whenever the filter changes.
       txt.textProperty().addListener((observable, oldValue, newValue) -> {
@@ -102,7 +106,7 @@ public class PrescriptionsRecord_P extends Tab {
       // 5. Add sorted (and filtered) data to the table.
       PrescriptionsList.setItems(sortedData);
       
-      Button newPrescriptionButton = new Button () ;
+      Button newPrescriptionButton = new Button () ; newPrescriptionButton.setId ("new") ;
       newPrescriptionButton.setPrefWidth (120);
       newPrescriptionButton.setText ("New Prescription...") ;
       newPrescriptionButton.setOnAction (new EventHandler<ActionEvent> () {
@@ -116,7 +120,7 @@ public class PrescriptionsRecord_P extends Tab {
             }
          }
       }) ;
-      editPrescriptionButton = new Button () ;
+      editPrescriptionButton = new Button () ; editPrescriptionButton.setId ("edit") ;
       editPrescriptionButton.setPrefWidth (120);
       editPrescriptionButton.setText ("Edit Prescription...") ;
       editPrescriptionButton.setOnAction (new EventHandler<ActionEvent> () {
@@ -130,7 +134,7 @@ public class PrescriptionsRecord_P extends Tab {
             }
          }
       }) ;
-      deletePrescriptionButton = new Button () ;
+      deletePrescriptionButton = new Button () ; deletePrescriptionButton.setId ("delete") ;
       deletePrescriptionButton.setPrefWidth (120);
       deletePrescriptionButton.setText ("Delete...");
       deletePrescriptionButton.setOnAction (new EventHandler<ActionEvent> () {

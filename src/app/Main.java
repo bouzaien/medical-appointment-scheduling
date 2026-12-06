@@ -4,7 +4,6 @@ import controle.PatientsRecord_C;
 import controle.PrescriptionsRecord_C ;
 import controle.DoctorRecord_C;
 import controle.VisitesRecord_C;
-import dao.DBUtil ;
 import javafx.application.Application;
 import javafx.scene.Scene;
 import javafx.scene.control.TabPane ;
@@ -21,17 +20,22 @@ import presentation.VisitesRecord_P ;
 public class Main extends Application {
 
    public static void main (String [] args) {
-      DBUtil.setBase ("soins") ;
-      DBUtil.setHost ("localhost") ;
-      DBUtil.setNumPort ("5432") ;
-      DBUtil.setUsername ("user") ;
-      DBUtil.setPassword ("usr") ;
+      // connection settings: see DBUtil (defaults: localhost:5432/soins, user/usr)
       launch (args) ;
    }
 
    @Override
    public void start (Stage primaryStage) throws Exception {
-            
+      // association de la scène contenant le container principal en tant que scène de l'application
+      primaryStage.setScene (new Scene (buildRoot (primaryStage))) ;
+      primaryStage.setTitle ("Projet - BD IHM") ;
+      primaryStage.setWidth (1200) ;
+      primaryStage.show () ;
+   }
+
+   /** Builds the main window content: one tab per record. Also used by the UI tests. */
+   public static TabPane buildRoot (Stage primaryStage) {
+
       PatientsRecord_C patientsRecord_C = new PatientsRecord_C (new PatientsRecord (), new PatientsRecord_P (primaryStage)) ;
       DoctorRecord_C doctorsRecord_C = new DoctorRecord_C (new DoctorsRecord (), new DoctorsRecord_P (primaryStage)) ;
       VisitesRecord_C visitesRecord_C = new VisitesRecord_C (new VisitesRecord () , new VisitesRecord_P (primaryStage)) ;
@@ -45,13 +49,8 @@ public class Main extends Application {
       peopleTabPane.getTabs ().addAll (doctorsRecord_C.getPresentation());
       peopleTabPane.getTabs ().addAll (visitesRecord_C.getPresentation ()) ;
       peopleTabPane.getTabs ().addAll (prescriptionsRecord_C.getPresentation ());
-
-      
-      // association de la scène contenant le container principal en tant que scène de l'application
-      primaryStage.setScene (new Scene (peopleTabPane)) ;
-      primaryStage.setTitle ("Projet - BD IHM") ;
-      primaryStage.setWidth (1200) ;
-      primaryStage.show () ;
+      peopleTabPane.setId ("tabs") ;
+      return peopleTabPane ;
    }
 
 }

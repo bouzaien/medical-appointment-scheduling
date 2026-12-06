@@ -54,7 +54,7 @@ public class DoctorsRecord_P extends Tab {
       // liste des noms des docteurs à lister
       DoctorsNames = FXCollections.observableArrayList (doctors) ;
       // remplissage du widget de présentation des noms avec la liste des noms des docteurs
-      DoctorsList = new ListView<String> (DoctorsNames) ;
+      DoctorsList = new ListView<String> (DoctorsNames) ; DoctorsList.setId ("list") ;
       DoctorsList.setPrefWidth (360);
       FilteredList<String> filteredData = new FilteredList<> (DoctorsNames,p -> true) ;
 
@@ -64,7 +64,11 @@ public class DoctorsRecord_P extends Tab {
          public void changed (ObservableValue < ? extends String> ov, String old_val, String new_val) {
             if (! DoctorsList.getSelectionModel ().isEmpty ()) {
                // on essaie de trouver l'index de l'élément sélectionné
-               currentIndex = DoctorsList.getSelectionModel ().getSelectedIndex () ;
+               // the list shows a filtered + sorted view: map the selected row back to its index
+               // in the full list, which is how the controller looks it up
+               SortedList<String> view = (SortedList<String>) DoctorsList.getItems () ;
+               FilteredList<String> filtered = (FilteredList<String>) view.getSource () ;
+               currentIndex = filtered.getSourceIndex (view.getSourceIndex (DoctorsList.getSelectionModel ().getSelectedIndex ())) ;
                // on le transfère au contrôle pour mémorisation
                control.selectDoctor (currentIndex) ;
             } else {
@@ -79,7 +83,7 @@ public class DoctorsRecord_P extends Tab {
       // ajout de boutons New/Edit/Delete et des gestionnaires d'événements associés
       // c'est à chaque fois le controleur associé qui va gérer l'action à déclencher
       FlowPane buttons = new FlowPane () ;
-      TextField txt = new TextField();
+      TextField txt = new TextField(); txt.setId ("search") ;
       txt.setPromptText("Search..");
       // 2. Set the filter Predicate whenever the filter changes.
       txt.textProperty().addListener((observable, oldValue, newValue) -> {
@@ -106,7 +110,7 @@ public class DoctorsRecord_P extends Tab {
       // 3. Wrap the FilteredList in a SortedList. 
       SortedList<String> sortedData = new SortedList<>(filteredData);
       DoctorsList.setItems(sortedData);
-      Button newDoctorButton = new Button () ;
+      Button newDoctorButton = new Button () ; newDoctorButton.setId ("new") ;
       
       newDoctorButton.setPrefWidth (120);
 
@@ -117,7 +121,7 @@ public class DoctorsRecord_P extends Tab {
             control.createDoctor () ;
          }
       }) ;
-      editDoctorButton = new Button () ;
+      editDoctorButton = new Button () ; editDoctorButton.setId ("edit") ;
       editDoctorButton.setPrefWidth (120);
       editDoctorButton.setText ("Edit Doctor...") ;
       editDoctorButton.setOnAction (new EventHandler<ActionEvent> () {
@@ -136,7 +140,7 @@ public class DoctorsRecord_P extends Tab {
       // maj/ajout du docteur
       // reinisialisation de la presentation
 
-      deleteDoctorButton = new Button () ;
+      deleteDoctorButton = new Button () ; deleteDoctorButton.setId ("delete") ;
       deleteDoctorButton.setPrefWidth (120);
 
       deleteDoctorButton.setText ("Delete") ;
