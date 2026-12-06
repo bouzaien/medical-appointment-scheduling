@@ -11,13 +11,13 @@ class SmokeTest extends AppTest {
     @Test
     void fourTabsWithTheSampleData() {
         assertThat(tabs.getTabs()).extracting(t -> t.getText())
-                .containsExactly("Patients", "Doctors", "Visites médicales", "Prescriptions médicales");
+                .containsExactly("Patients", "Doctors", "Visits", "Prescriptions");
 
         openTab("Patients");
         assertThat(rows()).hasSize(12).contains("Dempsey Justin");
         openTab("Doctors");
         assertThat(rows()).hasSize(12);
-        openTab("Visites");
+        openTab("Visits");
         assertThat(rows()).hasSize(33);
         openTab("Prescriptions");
         assertThat(rows()).hasSize(3);

@@ -41,9 +41,10 @@ public abstract class AppTest extends FxRobot {
         TestDatabase.reset();
         stage = FxToolkit.registerStage(Stage::new);
         FxToolkit.setupStage(s -> {
-            tabs = Main.buildRoot(s);
-            s.setScene(new Scene(tabs, 1200, 640));
-            s.setTitle("Projet - BD IHM");
+            javafx.scene.Parent root = Main.buildRoot(s);
+            tabs = (TabPane) root.lookup("#tabs");
+            s.setScene(new Scene(root, 1240, 720));
+            s.setTitle("Medical Practice");
             s.show();
         });
         WaitForAsyncUtils.waitForFxEvents();
@@ -58,10 +59,13 @@ public abstract class AppTest extends FxRobot {
 
     // ---- main window --------------------------------------------------------------------
 
+    /** Opens a record screen by clicking its entry in the sidebar. */
     protected Tab openTab(String title) {
         Tab tab = tabs.getTabs().stream().filter(t -> t.getText().startsWith(title)).findFirst()
                 .orElseThrow(() -> new AssertionError("no tab " + title));
-        interact(() -> tabs.getSelectionModel().select(tab));
+        clickOn("#nav" + tab.getText());
+        WaitForAsyncUtils.waitForFxEvents();
+        if (tabs.getSelectionModel().getSelectedItem() != tab) throw new AssertionError("sidebar did not open " + title);
         return tab;
     }
 
@@ -89,18 +93,43 @@ public abstract class AppTest extends FxRobot {
         clickOn(box).eraseText(box.getText().length()).write(text);
     }
 
+    /** Clicks a button of the current screen; Delete is confirmed in the dialog that follows. */
     protected void press(String buttonId) {
         clickOn((Node) inTab(buttonId));
         WaitForAsyncUtils.waitForFxEvents();
+        if (buttonId.equals("delete")) answerDeleteConfirmation(true);
+    }
+
+    /** Clicks Delete, then the confirmation's Delete or Cancel button. */
+    protected void answerDeleteConfirmation(boolean confirm) {
+        Node button = lookup(confirm ? "#confirmDelete" : "#cancelDelete").tryQuery()
+                .orElseThrow(() -> new AssertionError("no delete confirmation shown"));
+        clickOn(button);
+        WaitForAsyncUtils.waitForFxEvents();
+    }
+
+    protected void pressDeleteThenCancel() {
+        clickOn((Node) inTab("delete"));
+        WaitForAsyncUtils.waitForFxEvents();
+        answerDeleteConfirmation(false);
     }
 
     // ---- edit dialog --------------------------------------------------------------------
 
-    /** The modal add/edit window currently open. */
+    /** The add/edit dialog currently open ("New patient", "Edit visit"...). */
     protected Window dialog() {
-        return listTargetWindows().stream().filter(w -> w instanceof Stage && w != stage && w.isShowing()
-                        && ((Stage) w).getTitle() != null && ((Stage) w).getTitle().startsWith("Add/Edit"))
+        return listTargetWindows().stream().filter(AppTest::isEditDialog)
                 .reduce((a, b) -> b).orElseThrow(() -> new AssertionError("no edit dialog open"));
+    }
+
+    private static boolean isEditDialog(Window w) {
+        return w instanceof Stage && w.isShowing() && w.getProperties().containsKey(presentation.Ui.EDIT_DIALOG);
+    }
+
+    /** The message shown in the open dialog when saving failed, or null. */
+    protected String dialogError() {
+        javafx.scene.control.Label error = inDialog("formError");
+        return error.isVisible() ? error.getText() : null;
     }
 
     protected <T extends Node> T inDialog(String id) {
@@ -132,8 +161,7 @@ public abstract class AppTest extends FxRobot {
     }
 
     protected boolean dialogOpen() {
-        return listTargetWindows().stream().anyMatch(w -> w instanceof Stage && w.isShowing()
-                && ((Stage) w).getTitle() != null && ((Stage) w).getTitle().startsWith("Add/Edit"));
+        return listTargetWindows().stream().anyMatch(AppTest::isEditDialog);
     }
 
     // ---- screenshots --------------------------------------------------------------------

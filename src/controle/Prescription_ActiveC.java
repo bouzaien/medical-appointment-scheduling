@@ -92,12 +92,12 @@ public class Prescription_ActiveC {
       // il faut récupérer toutes les informations éditées dans la présentation et les transférer vers l'abstraction
       int p = presentation.getAttachment (), d = presentation.getdoctor () ;
       if (p < 0 || p >= patients.size () || d < 0 || d >= doctors.size () || presentation.getDateValue () == null) {
-         throw new MedicalRecordException ("choisissez un patient, un médecin et la date de la visite") ;
+         throw new MedicalRecordException ("Choose a patient, a doctor and the visit date.") ;
       }
       Date date = presentation.getDate () ;
       Visite visite = VisiteDAO.find (date, patients.get (p), doctors.get (d)) ;
       if (visite == null) {
-         throw new MedicalRecordException ("aucune visite de ce patient chez ce médecin à cette date") ;
+         throw new MedicalRecordException ("This patient has no visit with this doctor on that date. Create the visit first.") ;
       }
       // parse the numbers first, so nothing is changed if one of them is invalid
       float posologie = Float.parseFloat (presentation.getposologie ().trim ().replace (',', '.')) ;

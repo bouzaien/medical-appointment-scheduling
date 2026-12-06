@@ -58,6 +58,7 @@ class PrescriptionsTabTest extends AppTest {
         dialogPress("ok");
 
         assertThat(dialogOpen()).as("dialog stays open").isTrue();
+        assertThat(dialogError()).isEqualTo("Please enter valid numbers.");
         assertThat(count("select count(*) from prescription")).isEqualTo(3);
     }
 

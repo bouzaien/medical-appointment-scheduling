@@ -124,4 +124,43 @@ class PatientsTabTest extends AppTest {
         assertThat(count("select count(*) from patient where nom = 'Temp'")).isZero();
         assertThat(rows()).hasSize(12).doesNotContain("Temp Patient");
     }
+
+    @Test
+    void deleteCanBeCancelled() throws Exception {
+        press("new");
+        type("lastNameField", "Temp");
+        type("firstNameField", "Patient");
+        dialogPress("ok");
+        selectRow("Temp Patient");
+        pressDeleteThenCancel();
+
+        assertThat(count("select count(*) from patient where nom = 'Temp'")).isEqualTo(1);
+        assertThat(rows()).contains("Temp Patient");
+    }
+
+    @Test
+    void dialogsSayWhetherTheyCreateOrEdit() {
+        press("new");
+        assertThat(((javafx.stage.Stage) dialog()).getTitle()).isEqualTo("New patient");
+        dialogPress("cancel");
+        selectRow("Dempsey Ellen");
+        press("edit");
+        assertThat(((javafx.stage.Stage) dialog()).getTitle()).isEqualTo("Edit patient");
+        dialogPress("cancel");
+    }
+
+    @Test
+    void selectedPatientIsShownInTheCard() {
+        selectRow("Dempsey Ellen");
+        javafx.scene.control.Label title = inTab("cardTitle");
+        assertThat(title.getText()).isEqualTo("Ellen Dempsey");
+    }
+
+    @Test
+    void darkModeCanBeSwitchedOnAndOff() {
+        clickOn("#darkMode");
+        assertThat(javafx.application.Application.getUserAgentStylesheet()).containsIgnoringCase("dark");
+        clickOn("#darkMode");
+        assertThat(javafx.application.Application.getUserAgentStylesheet()).containsIgnoringCase("light");
+    }
 }

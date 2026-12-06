@@ -73,13 +73,13 @@ public class Prescription_ActiveP extends Stage {
 
       // mise en place des composants de présentation : on lres remplira plus tard via un appel à la méthode update
 
-      Label medicamentTitle = new Label ("medicament : ") ;
-      Label dureeTitle = new Label ("duree : ") ;
-      Label modalitesTitle = new Label ("modalites : ") ;
-      Label posologieTitle = new Label ("posologie : ") ;
-      Label dateTitle = new Label ("date_visite : ") ;
-      Label medecinTitle = new Label ("medecin : ") ;
-      Label patientTitle = new Label ("patient :") ;
+      Label medicamentTitle = new Label ("Medication") ;
+      Label dureeTitle = new Label ("Duration (days)") ;
+      Label modalitesTitle = new Label ("Instructions") ;
+      Label posologieTitle = new Label ("Dosage") ;
+      Label dateTitle = new Label ("Visit date") ;
+      Label medecinTitle = new Label ("Doctor") ;
+      Label patientTitle = new Label ("Patient") ;
       medicamentField = new TextField () ; medicamentField.setId ("medicamentField") ;
 
       dureeField = new TextField () ; dureeField.setId ("dureeField") ;
@@ -127,50 +127,12 @@ public class Prescription_ActiveP extends Stage {
       }) ;
 
       prescriptionPane.addRow (2, medecinTitle, doctorChoice) ;
-
-      // composant pour organiser les boutons OK et Cancel // le choix du FlowPane est arbitraire
-      FlowPane buttons = new FlowPane () ;
-      // bouton associé à l'abandon du dialogue
       Button cancelButton = new Button () ; cancelButton.setId ("cancel") ;
-      cancelButton.setText ("Cancel") ;
-      // association de l'action au clic sur le bouton via un gestionnaire d'événement
-      cancelButton.setOnAction (new EventHandler<ActionEvent> () {
-         @Override
-         public void handle (ActionEvent event) {
-            handleCancel () ;
-         }
-      }) ;
-      // bouton associé au succès du dialogue
+      cancelButton.setOnAction (event -> handleCancel ()) ;
       Button okButton = new Button () ; okButton.setId ("ok") ;
-      okButton.setText ("OK") ;
-      // association de l'action au clic sur le bouton via un gestionnaire d'événement
-      okButton.setOnAction (new EventHandler<ActionEvent> () {
-         @Override
-         public void handle (ActionEvent event) {
-            try {
-               handleOK () ;
-            } catch (MedicalRecordException | NumberFormatException e) {
-               // invalid input or database error: keep the dialog open and say why
-               javafx.scene.control.Alert alert = new javafx.scene.control.Alert (javafx.scene.control.Alert.AlertType.ERROR,
-                     "Impossible d'enregistrer la prescription : " + e.getMessage ()) ;
-               alert.initOwner (Prescription_ActiveP.this) ;
-               alert.show () ;
-            }
-         }
-      }) ;
-      // ajout des boutons dans le container
-      buttons.getChildren ().addAll (okButton, cancelButton) ;
-      // création du container global
-      GridPane globalPane = new GridPane () ;
-      // ajout de l'éditeur de docteur dans le container global
-      globalPane.addRow (0, prescriptionPane) ;
-      // ajout du container de boutons dans le container global 
-      globalPane.addRow (1,  buttons);
-      // création de la scène globale à partir du container
-      Scene scene = new Scene (globalPane) ;
-      // définition de cette scène comme scène du composant stage
-      setScene (scene) ;
-      setTitle ("Add/Edit prescription") ;
+      okButton.setOnAction (event -> handleOK ()) ;
+      // modern form layout: fields two per line, labels above, Cancel / Save at the bottom right
+      Ui.formDialog (this, prescriptionPane, okButton, cancelButton, "Patient", "Doctor", "Visit date", "Medication", "Dosage", "Duration (days)", "Instructions") ;
 
    }
 
@@ -179,10 +141,12 @@ public class Prescription_ActiveP extends Stage {
    //-------------------------------------------------------------------------------------
    public void update (String medicament, Date date, int duree, float posologie, String modalites,
          List<String> patients, List<String> doctors, String patient, String doctor) {
+      Ui.heading (this, (medicament == null) ? "New prescription" : "Edit prescription") ;
 
       medicamentField.setText (medicament) ;
-      dureeField.setText (Integer.toString (duree)) ;
-      posologieField.setText (Float.toString (posologie)) ;
+      // a new prescription starts with empty numbers rather than zeros
+      dureeField.setText (medicament == null ? "" : Integer.toString (duree)) ;
+      posologieField.setText (medicament == null ? "" : Ui.number (posologie)) ;
       modalitesField.setText (modalites) ;
       datePicker.setValue (date == null ? null
             : Instant.ofEpochMilli (date.getTime ()).atZone (ZoneId.systemDefault ()).toLocalDate ()) ;
@@ -258,11 +222,15 @@ public class Prescription_ActiveP extends Stage {
    //-------------------------------------------------------------------------------------
    // méthode appelée en cas de succès du dialogue : on modifie le prescription avec les données saisies dans le formulaire
    //-------------------------------------------------------------------------------------
-   protected void handleOK () throws MedicalRecordException {
-      // on prévient le controle que les modifications sont à prendre en compte 
-      control.editionComplete () ;
-      // on ferme la fenêtre
-      close () ;
+   protected void handleOK () {
+      // on prévient le controle que les modifications sont à prendre en compte, puis on ferme ;
+      // en cas d'erreur (saisie invalide, base de données) le dialogue reste ouvert et affiche pourquoi
+      try {
+         control.editionComplete () ;
+         close () ;
+      } catch (Exception e) {
+         Ui.showError (this, e) ;
+      }
    }
 
 }

@@ -19,7 +19,7 @@ class VisitsTabTest extends AppTest {
             + " order by v.date_visite desc, v.medecin, v.patient limit 1";
 
     @BeforeEach
-    void visitsTab() { openTab("Visites"); }
+    void visitsTab() { openTab("Visits"); }
 
     @Test
     void searchFiltersTheList() {

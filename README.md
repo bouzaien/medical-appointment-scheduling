@@ -22,6 +22,13 @@ mvn javafx:run
 Les paramètres de connexion peuvent être changés sans toucher au code, par variables d'environnement
 (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`) ou propriétés système (`-Ddb.host=...`).
 
+## Interface
+
+Thème [AtlantaFX](https://github.com/mkpaz/atlantafx) (Primer clair et sombre) et icônes Feather :
+une barre latérale pour passer des patients aux médecins, visites et prescriptions, une liste
+avec recherche, une fiche détaillée et des formulaires d'ajout et de modification. Les erreurs de
+saisie s'affichent dans le formulaire et chaque suppression demande une confirmation.
+
 ## Tests de l'interface
 
 Les tests pilotent la vraie interface JavaFX avec [TestFX](https://github.com/TestFX/TestFX), sans écran
