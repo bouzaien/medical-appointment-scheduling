@@ -127,6 +127,16 @@
           </systemPropertyVariables>
         </configuration>
       </plugin>
+      <!-- mvn test-compile exec:java : the app on a throwaway database with the sample data -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.5.0</version>
+        <configuration>
+          <mainClass>app.DemoMain</mainClass>
+          <classpathScope>test</classpathScope>
+        </configuration>
+      </plugin>
       <plugin>
         <groupId>org.openjfx</groupId>
         <artifactId>javafx-maven-plugin</artifactId>

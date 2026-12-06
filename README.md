@@ -19,6 +19,13 @@ Prérequis : Java 21 et Maven. La base PostgreSQL se prépare comme indiqué dan
 mvn javafx:run
 ```
 
+Pour essayer l'application sans installer ni configurer PostgreSQL, une base temporaire avec les
+données d'exemple est créée au lancement (les modifications sont perdues à la fermeture) :
+
+```bash
+mvn test-compile exec:java
+```
+
 Les paramètres de connexion peuvent être changés sans toucher au code, par variables d'environnement
 (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`) ou propriétés système (`-Ddb.host=...`).
 
