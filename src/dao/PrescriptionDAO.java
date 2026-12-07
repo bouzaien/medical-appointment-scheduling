@@ -32,7 +32,7 @@ public class PrescriptionDAO {
          
          // Insertion du nouveau patient
          PreparedStatement ps1 = conn.prepareStatement (sql) ;
-         ps1.setDate (4, (java.sql.Date)date ) ;
+         ps1.setDate (4, new java.sql.Date (date.getTime ())) ;
          ps1.setFloat (6, posologie) ;
          if(visite == null) 
            ps1.setNull(3, java.sql.Types.INTEGER);
@@ -117,7 +117,7 @@ public class PrescriptionDAO {
    public List<Prescription> findAll () throws MedicalRecordException {
       try {
          List<Prescription> prescriptions = new ArrayList<> () ;
-         String sql = "select * from prescription order by date_visite" ;
+         String sql = "select * from prescription order by date_visite, prescription_id" ;
          Connection conn = DBUtil.getConnection () ;
          PreparedStatement ps = conn.prepareStatement (sql) ;
          ResultSet rs = ps.executeQuery () ;
@@ -157,11 +157,11 @@ public class PrescriptionDAO {
     */
    private Prescription update (int prescriptionID, String medicament, Visite visite, Date date, int duree, float posologie, String modalites) throws MedicalRecordException {
       try {
-         String sql = "update visite set medicament=?, medecin=?, patient=?, date_visite=?, duree=?, posologie=?, modalites=? where prescription_id=? " ;
+         String sql = "update prescription set medicament=?, medecin=?, patient=?, date_visite=?, duree=?, posologie=?, modalites=? where prescription_id=? " ;
          Connection conn = DBUtil.getConnection () ;
          PreparedStatement ps1 = conn.prepareStatement (sql) ;
          
-         ps1.setString (4, "to_date('" + date + "','dd/mm/yyyy')") ;
+         ps1.setDate (4, new java.sql.Date (date.getTime ())) ;
          ps1.setFloat (6, posologie) ;
          if(visite.getPatient () == null) 
            ps1.setNull(3, java.sql.Types.INTEGER);

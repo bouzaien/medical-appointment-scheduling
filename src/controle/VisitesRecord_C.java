@@ -34,6 +34,12 @@ public class VisitesRecord_C {
    //=====================================================================================
    // méthodes appelées par la présentation suite aux interactions de l'utilisateur
    //=====================================================================================
+   /** Reloads the list from the database, e.g. when the screen is opened after changes made on another one. */
+   public void refresh () {
+      presentation.initialize (this, getVisitesNames ()) ;
+      presentation.disableActionOnSelection () ;
+   }
+
    private List<String> getVisitesNames () {
       List<String> visites = new ArrayList<String> () ;
 
@@ -106,14 +112,15 @@ public class VisitesRecord_C {
 
    public void updateVisite (Visite_ActiveC visitToUpdate) {
       // si le patient est connu, on le met à jour
-      Visite visite1=visitToUpdate.getAbstraction ();
-      //visite1.setPrice (0);
-     /* if (abstraction.containsVisite (visite1)) {
+      // a visit is identified by (doctor, patient, date): if it exists, update it (the price),
+      // otherwise add it. The update branch used to be commented out, so editing a visit
+      // tried to insert it again and failed on the primary key.
+      if (abstraction.containsVisite (visitToUpdate.getAbstraction ())) {
          abstraction.updateVisite (visitToUpdate.getAbstraction ()) ;
       } else {
-         // sinon on l'ajoute...*/
          abstraction.addVisite (visitToUpdate.getAbstraction ()) ;
-      
+      }
+
       // ensuite on réinitialise la présentation pour tenir compte des éventuelles modifications
       presentation.initialize (this, getVisitesNames ()) ;
       currentVisite_C.setAbstraction (visitToUpdate.getAbstraction ());

@@ -31,39 +31,31 @@ public class Prescription_ActiveC {
 
    public void setAbstraction (Prescription prescription) throws MedicalRecordException {
       abstraction = prescription ;
-      // premier rôle du contrôle : obtention des données pour la présentation 
-      String medicament = prescription.getMedicament () ;
-      Date date = prescription.getDate () ;
-      int duree = prescription.getDuree () ;
-      float posologie = prescription.getPosologie () ;
-      String modalites = prescription.getModalites () ;
-      Patient patient = null ;
-      if (prescription.getVisite ().getPatient () != null) {
-         patient = prescription.getVisite ().getPatient () ;
+      // a prescription belongs to a visit (doctor + patient + date); a new one has no visit yet
+      Visite visite = prescription.getVisite () ;
+      // every patient and doctor can be chosen (the lists used to come from existing prescriptions)
+      patients = new dao.PatientDAO ().findAll () ;
+      doctors = new dao.DoctorDAO ().findAll () ;
+      List<String> patientsNames = new ArrayList<String> () ;
+      for (Patient k : patients) {
+         patientsNames.add (label (k)) ;
       }
-      Doctor medecin = null ;
-      if (prescription.getVisite () != null) {
-         medecin = prescription.getVisite ().getDoctor () ;
+      List<String> doctorsNames = new ArrayList<String> () ;
+      for (Doctor k : doctors) {
+         doctorsNames.add (label (k)) ;
       }
-      Visite visite = VisiteDAO.find (date, patient, medecin);
+      String patient = (visite != null && visite.getPatient () != null) ? label (visite.getPatient ()) : null ;
+      String doctor = (visite != null && visite.getDoctor () != null) ? label (visite.getDoctor ()) : null ;
+      presentation.update (prescription.getMedicament (), prescription.getDate (), prescription.getDuree (),
+            prescription.getPosologie (), prescription.getModalites (), patientsNames, doctorsNames, patient, doctor) ;
+   }
 
-      patients = PrescriptionsRecordC.getPatients ();
-      List<String> patientsNames=new ArrayList<String>();
-      for(Patient k:patients) {
-         patientsNames.add (k.getFirstName ()+ " "+ k.getLastName ());
-      }
-         
-      
-      doctors = PrescriptionsRecordC.getDoctors ();
-      List<String> doctorsNames=new ArrayList<String>();
-      for(Doctor k:doctors) {
-         doctorsNames.add (k.getFirstName ()+ " "+ k.getLastName ());
-      }
-      
+   private static String label (Patient p) {
+      return p.getFirstName () + " " + p.getLastName () ;
+   }
 
-      // c'est également ici que le composant joue son rôle de contrôleur en obtenant les bonnes listes de Prescriptions et docteurs à présenter à l'utilisateur
-
-      presentation.update (medicament, visite, date, duree, posologie, modalites,patientsNames, doctorsNames ) ;
+   private static String label (Doctor d) {
+      return d.getFirstName () + " " + d.getLastName () ;
    }
 
    public void activate () {
@@ -97,13 +89,25 @@ public class Prescription_ActiveC {
    //-------------------------------------------------------------------------------------
 
    public void editionComplete () throws MedicalRecordException {
-      // il faut récupérer toutes les informations éditées dans la préentation et les transférer vers l'abstraction 
-      abstraction.setMedicament(presentation.getMedicament ()) ;
+      // il faut récupérer toutes les informations éditées dans la présentation et les transférer vers l'abstraction
+      int p = presentation.getAttachment (), d = presentation.getdoctor () ;
+      if (p < 0 || p >= patients.size () || d < 0 || d >= doctors.size () || presentation.getDateValue () == null) {
+         throw new MedicalRecordException ("Choose a patient, a doctor and the visit date.") ;
+      }
+      Date date = presentation.getDate () ;
+      Visite visite = VisiteDAO.find (date, patients.get (p), doctors.get (d)) ;
+      if (visite == null) {
+         throw new MedicalRecordException ("This patient has no visit with this doctor on that date. Create the visit first.") ;
+      }
+      // parse the numbers first, so nothing is changed if one of them is invalid
+      float posologie = Float.parseFloat (presentation.getposologie ().trim ().replace (',', '.')) ;
+      int duree = Integer.parseInt (presentation.getDuree ().trim ()) ;
+      abstraction.setMedicament (presentation.getMedicament ()) ;
       abstraction.setModalites (presentation.getModalites ()) ;
-      abstraction.setDate (presentation.getDate ()) ;
-      abstraction.setPosologie (Float.parseFloat(presentation.getposologie ())) ;
-      abstraction.setDuree (Integer.parseInt(presentation.getDuree()) );
-      abstraction.setVisite (presentation.getVisite ());
+      abstraction.setDate (date) ;
+      abstraction.setPosologie (posologie) ;
+      abstraction.setDuree (duree) ;
+      abstraction.setVisite (visite) ;
       // on doit ensuite prévenir le gestionnaire de Prescriptions que l'édition est terminée avec succès
       PrescriptionsRecordC.updatePrescription (this) ;
    }

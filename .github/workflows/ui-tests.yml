@@ -1,0 +1,27 @@
+name: UI tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  ui-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      # Headless JavaFX (Monocle) + an embedded PostgreSQL: no display or database service needed.
+      - name: UI tests
+        run: mvn -B verify
+      - name: Screenshots
+        if: always()
+        run: mvn -B test -Dscreenshots -Dtest=ScreenshotsTest
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: target/screenshots/

@@ -43,11 +43,19 @@ public class DBUtil
 	// postgres=# \q
   // then connect and fill it : psql -U user -d soins -f install_database_soins.sql -p 5432 -h 127.0.0.1
   // Connection parameters to DB
-  private static String username ; //= "user";
-  private static String password ; //= "usr";
-  private static String host     ; //= "localhost";
-  private static String numPort  ; //= "5432";
-  private static String base     ; //= "soins";
+  // Defaults can be overridden with system properties (-Ddb.host=...) or environment
+  // variables (DB_HOST=...), e.g. to point the app or the tests at another database.
+  private static String username = setting ("db.user", "DB_USER", "user") ;
+  private static String password = setting ("db.password", "DB_PASSWORD", "usr") ;
+  private static String host     = setting ("db.host", "DB_HOST", "localhost") ;
+  private static String numPort  = setting ("db.port", "DB_PORT", "5432") ;
+  private static String base     = setting ("db.name", "DB_NAME", "soins") ;
+
+  private static String setting (String property, String envVar, String defaultValue) {
+    String v = System.getProperty (property) ;
+    if (v == null || v.isEmpty ()) v = System.getenv (envVar) ;
+    return (v == null || v.isEmpty ()) ? defaultValue : v ;
+  }
   static
   {
     try

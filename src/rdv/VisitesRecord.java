@@ -38,7 +38,6 @@ public class VisitesRecord {
       boolean contains = false ;
       try {
          contains = (VisiteDAO.find (visite.getDate (),visite.getPatient (),visite.getDoctor ())!=null) ;
-         System.out.println (contains) ;
          
       } catch (MedicalRecordException e) {
       }
@@ -72,19 +71,24 @@ public class VisitesRecord {
       }
    }
 
+   // every doctor / patient can be chosen for a visit (this used to list only those who
+   // already had a visit, once per visit)
    public List<Doctor> getDoctors (Visite visite)  {
-         List<Doctor> doctors = new ArrayList <Doctor> () ;
-          for (Visite a : getVisites ()) {
-             doctors.add (a.getDoctor ()) ;
-                  }return doctors;
-               }
+      try {
+         return new dao.DoctorDAO ().findAll () ;
+      } catch (MedicalRecordException e) {
+         e.printStackTrace () ;
+         return new ArrayList <Doctor> () ;
+      }
+   }
    
    public List<Patient> getPatients (Visite visite)  {
-      List<Patient> patients = new ArrayList <Patient> () ;
-       for (Visite a : getVisites ()) {
-          patients.add (a.getPatient ()) ;
-               }return patients;
-            
+      try {
+         return new dao.PatientDAO ().findAll () ;
+      } catch (MedicalRecordException e) {
+         e.printStackTrace () ;
+         return new ArrayList <Patient> () ;
+      }
    }
 }
    

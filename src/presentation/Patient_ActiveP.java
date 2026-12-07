@@ -59,20 +59,20 @@ public class Patient_ActiveP extends Stage {
       
       // mise en place des composants de présentation : on lres remplira plus tard via un appel à la méthode update
       
-      Label socialSecurityNumberTitle = new Label ("Social Security Number : ") ;
-      Label genderTitle = new Label ("Gender : ") ;
-      Label dateOfBirthTitle = new Label ("Date of birth : ") ;
-      Label lastNameTitle = new Label ("Last Name : ") ;
-      Label firstNameTitle = new Label ("First Name : ") ;
-      Label attachmentTitle = new Label ("Attachement : ") ;
-      Label referentTitle = new Label ("Referent Doctor :") ;
-      socialSecurityNumberField = new TextField () ;
+      Label socialSecurityNumberTitle = new Label ("Social security number") ;
+      Label genderTitle = new Label ("Gender") ;
+      Label dateOfBirthTitle = new Label ("Date of birth") ;
+      Label lastNameTitle = new Label ("Last name") ;
+      Label firstNameTitle = new Label ("First name") ;
+      Label attachmentTitle = new Label ("Family attachment") ;
+      Label referentTitle = new Label ("Referent doctor") ;
+      socialSecurityNumberField = new TextField () ; socialSecurityNumberField.setId ("socialSecurityNumberField") ;
       genderRadio = new HBox () ;
-      lastNameField = new TextField () ;
-      firstNameField = new TextField () ;
-      datePicker = new DatePicker () ;
-      maleRB = new RadioButton("M") ;
-      femaleRB = new RadioButton("F") ;
+      lastNameField = new TextField () ; lastNameField.setId ("lastNameField") ;
+      firstNameField = new TextField () ; firstNameField.setId ("firstNameField") ;
+      datePicker = new DatePicker () ; datePicker.setId ("datePicker") ;
+      maleRB = new RadioButton("Male") ; maleRB.setId ("maleRB") ;
+      femaleRB = new RadioButton("Female") ; femaleRB.setId ("femaleRB") ;
 
       GridPane patientPane = new GridPane () ;
       patientPane.addRow (0, socialSecurityNumberTitle, socialSecurityNumberField) ;
@@ -88,7 +88,7 @@ public class Patient_ActiveP extends Stage {
       patientPane.addRow (3, lastNameTitle, lastNameField);
       patientPane.addRow (4, firstNameTitle, firstNameField);
       
-      attachmentChoice = new ChoiceBox<String> () ;
+      attachmentChoice = new ChoiceBox<String> () ; attachmentChoice.setId ("attachmentChoice") ;
 
       attachmentChoice.getSelectionModel ().select (currentAttachmentIndex) ;
       attachmentChoice.getSelectionModel ().selectedItemProperty().addListener (new ChangeListener<String> () {
@@ -101,7 +101,7 @@ public class Patient_ActiveP extends Stage {
 
       patientPane.addRow (5, attachmentTitle, attachmentChoice) ;
       
-      referentDoctorChoice = new ChoiceBox<String> () ;
+      referentDoctorChoice = new ChoiceBox<String> () ; referentDoctorChoice.setId ("referentDoctorChoice") ;
       referentDoctorChoice.getSelectionModel ().select (currentReferentDoctorIndex) ;
       //Un ChangeListener est un objet qui peut être ajouté à n'importe quelle propriété de n'importe quel objet.
       //Il permet de détecter un changement de cette propriété et de déclencher une action lors de ce changement.
@@ -116,42 +116,12 @@ public class Patient_ActiveP extends Stage {
       }) ;
 
       patientPane.addRow (6, referentTitle, referentDoctorChoice) ;
-
-      // composant pour organiser les boutons OK et Cancel // le choix du FlowPane est arbitraire
-      FlowPane buttons = new FlowPane () ;
-      // bouton associé à l'abandon du dialogue
-      Button cancelButton = new Button () ;
-      cancelButton.setText ("Cancel") ;
-      // association de l'action au clic sur le bouton via un gestionnaire d'événement
-           cancelButton.setOnAction (new EventHandler<ActionEvent> () {
-         @Override
-         public void handle (ActionEvent event) {
-            handleCancel () ;
-         }
-      }) ;
-      // bouton associé au succès du dialogue
-      Button okButton = new Button () ;
-      okButton.setText ("OK") ;
-      // association de l'action au clic sur le bouton via un gestionnaire d'événement
-      okButton.setOnAction (new EventHandler<ActionEvent> () {
-         @Override
-         public void handle (ActionEvent event) {
-            handleOK () ;
-         }
-      }) ;
-      // ajout des boutons dans le container
-      buttons.getChildren ().addAll (okButton, cancelButton) ;
-      // création du container global
-      GridPane globalPane = new GridPane () ;
-      // ajout de l'éditeur de docteur dans le container global
-      globalPane.addRow (0, patientPane) ;
-      // ajout du container de boutons dans le container global 
-      globalPane.addRow (1,  buttons);
-      // création de la scène globale à partir du container
-      Scene scene = new Scene (globalPane) ;
-      // définition de cette scène comme scène du composant stage
-      setScene (scene) ;
-      setTitle ("Add/Edit Patient") ;
+      Button cancelButton = new Button () ; cancelButton.setId ("cancel") ;
+      cancelButton.setOnAction (event -> handleCancel ()) ;
+      Button okButton = new Button () ; okButton.setId ("ok") ;
+      okButton.setOnAction (event -> handleOK ()) ;
+      // modern form layout: fields two per line, labels above, Cancel / Save at the bottom right
+      Ui.formDialog (this, patientPane, okButton, cancelButton, "First name", "Last name", "Social security number", "Date of birth", "Gender", "Referent doctor", "Family attachment") ;
 
    }
 
@@ -161,6 +131,7 @@ public class Patient_ActiveP extends Stage {
    public void update (String socialSecurityNumber, String gender,
          String dateOfBirth, String lastName, String firstName, String attachment, String referent,
          List<String> attachmentsNames, List<String> doctorsNames) {
+      Ui.heading (this, (lastName == null || lastName.isBlank ()) ? "New patient" : "Edit patient") ;
 
       socialSecurityNumberField.setText (socialSecurityNumber) ;
       lastNameField.setText (lastName) ;
@@ -222,6 +193,10 @@ public class Patient_ActiveP extends Stage {
    
    public String getDateOfBirth () {
       LocalDate date = datePicker.getValue () ;
+      // the date of birth is optional: without this check, OK did nothing when it was empty
+      if (date == null) {
+         return null ;
+      }
       return (date.getDayOfMonth ()+"/"+date.getMonthValue ()+"/"+date.getYear ()) ;
    }
    
@@ -268,10 +243,14 @@ public class Patient_ActiveP extends Stage {
    // méthode appelée en cas de succès du dialogue : on modifie le patient avec les données saisies dans le formulaire
    //-------------------------------------------------------------------------------------
    protected void handleOK () {
-      // on prévient le controle que les modifications sont à prendre en compte 
-      control.editionComplete () ;
-      // on ferme la fenêtre
-      close () ;
+      // on prévient le controle que les modifications sont à prendre en compte, puis on ferme ;
+      // en cas d'erreur (saisie invalide, base de données) le dialogue reste ouvert et affiche pourquoi
+      try {
+         control.editionComplete () ;
+         close () ;
+      } catch (Exception e) {
+         Ui.showError (this, e) ;
+      }
    }
 
 }

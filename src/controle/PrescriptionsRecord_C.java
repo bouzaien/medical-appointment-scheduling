@@ -33,6 +33,12 @@ public class PrescriptionsRecord_C {
    //=====================================================================================
    // méthodes appelées par la présentation suite aux interactions de l'utilisateur
    //=====================================================================================
+   /** Reloads the list from the database, e.g. when the screen is opened after changes made on another one. */
+   public void refresh () {
+      presentation.initialize (this, getPrescriptionNames ()) ;
+      presentation.disableActionOnSelection () ;
+   }
+
    private List<String> getPrescriptionNames () {
       List<String> Prescriptions = new ArrayList<String> () ;
       for (Prescription prescription : abstraction.getPrescriptions ()) {

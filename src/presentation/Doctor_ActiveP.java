@@ -56,18 +56,18 @@ public class Doctor_ActiveP extends Stage {
       // mise en place des composants de présentation : on lres remplira plus tard via un appel à la méthode update
       
      
-      Label lastNameTitle = new Label ("Last Name : ") ;
-      Label firstNameTitle = new Label ("First Name : ") ;
-      Label specialityTitle = new Label ("Speciality : ") ;
-      Label rppsTitle = new Label ("Rpps : ") ;
-      Label telTitle = new Label ("Phone number :") ;
-      Label addressTitle = new Label ("Address :") ;
-      telField = new TextField () ;
-      lastNameField = new TextField () ;
-      firstNameField = new TextField () ;
-      specialityField = new TextField () ;
-      rppsField = new TextField () ;
-      addressField = new TextField () ;
+      Label lastNameTitle = new Label ("Last name") ;
+      Label firstNameTitle = new Label ("First name") ;
+      Label specialityTitle = new Label ("Specialty") ;
+      Label rppsTitle = new Label ("RPPS number") ;
+      Label telTitle = new Label ("Phone") ;
+      Label addressTitle = new Label ("Address") ;
+      telField = new TextField () ; telField.setId ("telField") ;
+      lastNameField = new TextField () ; lastNameField.setId ("lastNameField") ;
+      firstNameField = new TextField () ; firstNameField.setId ("firstNameField") ;
+      specialityField = new TextField () ; specialityField.setId ("specialityField") ;
+      rppsField = new TextField () ; rppsField.setId ("rppsField") ;
+      addressField = new TextField () ; addressField.setId ("addressField") ;
 
       GridPane doctorPane = new GridPane () ;
       doctorPane.addRow (3, rppsTitle,rppsField);
@@ -76,43 +76,12 @@ public class Doctor_ActiveP extends Stage {
       doctorPane.addRow (1, firstNameTitle, firstNameField);
       doctorPane.addRow (4, addressTitle, addressField);
       doctorPane.addRow (5, telTitle, telField);
-      
-      
-      // composant pour organiser les boutons OK et Cancel // le choix du FlowPane est arbitraire
-      FlowPane buttons = new FlowPane () ;
-      // bouton associé à l'abandon du dialogue
-      Button cancelButton = new Button () ;
-      cancelButton.setText ("Cancel") ;
-      // association de l'action au clic sur le bouton via un gestionnaire d'événement
-           cancelButton.setOnAction (new EventHandler<ActionEvent> () {
-         @Override
-         public void handle (ActionEvent event) {
-            handleCancel () ;
-         }
-      }) ;
-      // bouton associé au succès du dialogue
-      Button okButton = new Button () ;
-      okButton.setText ("OK") ;
-      // association de l'action au clic sur le bouton via un gestionnaire d'événement
-      okButton.setOnAction (new EventHandler<ActionEvent> () {
-         @Override
-         public void handle (ActionEvent event) {
-            handleOK () ;
-         }
-      }) ;
-      // ajout des boutons dans le container
-      buttons.getChildren ().addAll (okButton, cancelButton) ;
-      // création du container global
-      GridPane globalPane = new GridPane () ;
-      // ajout de l'éditeur de docteur dans le container global
-      globalPane.addRow (0, doctorPane) ;
-      // ajout du container de boutons dans le container global 
-      globalPane.addRow (1,  buttons);
-      // création de la scène globale à partir du container
-      Scene scene = new Scene (globalPane) ;
-      // définition de cette scène comme scène du composant stage
-      setScene (scene) ;
-      setTitle ("Add/Edit Doctor") ;
+      Button cancelButton = new Button () ; cancelButton.setId ("cancel") ;
+      cancelButton.setOnAction (event -> handleCancel ()) ;
+      Button okButton = new Button () ; okButton.setId ("ok") ;
+      okButton.setOnAction (event -> handleOK ()) ;
+      // modern form layout: fields two per line, labels above, Cancel / Save at the bottom right
+      Ui.formDialog (this, doctorPane, okButton, cancelButton, "First name", "Last name", "Specialty", "RPPS number", "Phone", "Address") ;
 
    }
 
@@ -121,6 +90,7 @@ public class Doctor_ActiveP extends Stage {
    //-------------------------------------------------------------------------------------
    public void update (String lastName, String firstName, String speciality, String rpps,
          String tel, String address) {
+      Ui.heading (this, (lastName == null || lastName.isBlank ()) ? "New doctor" : "Edit doctor") ;
 
      
       lastNameField.setText (lastName) ;
@@ -189,10 +159,14 @@ public class Doctor_ActiveP extends Stage {
    // méthode appelée en cas de succès du dialogue : on modifie le patient avec les données saisies dans le formulaire
    //-------------------------------------------------------------------------------------
    protected void handleOK () {
-      // on prévient le controle que les modifications sont à prendre en compte 
-      control.editionComplete () ;
-      // on ferme la fenêtre
-      close () ;
+      // on prévient le controle que les modifications sont à prendre en compte, puis on ferme ;
+      // en cas d'erreur (saisie invalide, base de données) le dialogue reste ouvert et affiche pourquoi
+      try {
+         control.editionComplete () ;
+         close () ;
+      } catch (Exception e) {
+         Ui.showError (this, e) ;
+      }
    }
 
 }

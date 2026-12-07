@@ -55,16 +55,16 @@ public class Visite_ActiveP extends Stage {
       
       // mise en place des composants de présentation : on les remplira plus tard via un appel à la méthode update
       
-      Label date = new Label ("Date: ") ;
-      Label patientTitle = new Label ("Patient: ") ;
-      Label priceTitle = new Label ("Prix consultation: ") ;
-      Label doctorTitle = new Label ("Doctor: ") ;
+      Label date = new Label ("Date") ;
+      Label patientTitle = new Label ("Patient") ;
+      Label priceTitle = new Label ("Price (\u20ac)") ;
+      Label doctorTitle = new Label ("Doctor") ;
       
 
-      datePicker = new DatePicker () ;
-      priceField = new TextField () ;
-      patientChoice = new ChoiceBox<String> () ;
-      doctorChoice = new ChoiceBox<String> () ;
+      datePicker = new DatePicker () ; datePicker.setId ("datePicker") ;
+      priceField = new TextField () ; priceField.setId ("priceField") ;
+      patientChoice = new ChoiceBox<String> () ; patientChoice.setId ("patientChoice") ;
+      doctorChoice = new ChoiceBox<String> () ; doctorChoice.setId ("doctorChoice") ;
      
       
 
@@ -102,50 +102,12 @@ public class Visite_ActiveP extends Stage {
          }
 
       }) ;
-      
-      
-      
-      
-      
-      
-      
-      
-
-      // composant pour organiser les boutons OK et Cancel // le choix du FlowPane est arbitraire
-      FlowPane buttons = new FlowPane () ;
-      // bouton associé à l'abandon du dialogue
-      Button cancelButton = new Button () ;
-      cancelButton.setText ("Cancel") ;
-      // association de l'action au clic sur le bouton via un gestionnaire d'événement
-           cancelButton.setOnAction (new EventHandler<ActionEvent> () {
-         @Override
-         public void handle (ActionEvent event) {
-            handleCancel () ;
-         }
-      }) ;
-      // bouton associé au succès du dialogue
-      Button okButton = new Button () ;
-      okButton.setText ("OK") ;
-      // association de l'action au clic sur le bouton via un gestionnaire d'événement
-      okButton.setOnAction (new EventHandler<ActionEvent> () {
-         @Override
-         public void handle (ActionEvent event) {
-            handleOK () ;
-         }
-      }) ;
-      // ajout des boutons dans le container
-      buttons.getChildren ().addAll (okButton, cancelButton) ;
-      // création du container global
-      GridPane globalPane = new GridPane () ;
-      // ajout de l'éditeur de docteur dans le container global
-      globalPane.addRow (0, visitePane) ;
-      // ajout du container de boutons dans le container global 
-      globalPane.addRow (1,  buttons);
-      // création de la scène globale à partir du container
-      Scene scene = new Scene (globalPane) ;
-      // définition de cette scène comme scène du composant stage
-      setScene (scene) ;
-      setTitle ("Add/Edit visite") ;
+      Button cancelButton = new Button () ; cancelButton.setId ("cancel") ;
+      cancelButton.setOnAction (event -> handleCancel ()) ;
+      Button okButton = new Button () ; okButton.setId ("ok") ;
+      okButton.setOnAction (event -> handleOK ()) ;
+      // modern form layout: fields two per line, labels above, Cancel / Save at the bottom right
+      Ui.formDialog (this, visitePane, okButton, cancelButton, "Patient", "Doctor", "Date", "Price (\u20ac)") ;
 
    }
 
@@ -153,10 +115,10 @@ public class Visite_ActiveP extends Stage {
    // rempli le contenu de l'affichage avec les bonnes valeurs
    //-------------------------------------------------------------------------------------
    public void update (Date date, String patient, float price, String doctor, List<String> patientesNames, List<String> doctoresNames) {
+      Ui.heading (this, (patient == null) ? "New visit" : "Edit visit") ;
       LocalDate datee = Instant.ofEpochMilli(date.getTime()).atZone(ZoneId.systemDefault()).toLocalDate();
             
-    //  priceField.setText(Float.toString (price)) ;
-      priceField.setText(Float.toString (price)) ;
+      priceField.setText (patient == null ? "" : Ui.number (price)) ;   // a new visit starts with an empty price
       
       datePicker.setValue (datee) ;
       
@@ -245,10 +207,14 @@ public class Visite_ActiveP extends Stage {
    // méthode appelée en cas de succès du dialogue : on modifie le patient avec les données saisies dans le formulaire
    //-------------------------------------------------------------------------------------
    protected void handleOK () {
-      // on prévient le controle que les modifications sont à prendre en compte 
-      control.editionComplete () ;
-      // on ferme la fenêtre
-      close () ;
+      // on prévient le controle que les modifications sont à prendre en compte, puis on ferme ;
+      // en cas d'erreur (saisie invalide, base de données) le dialogue reste ouvert et affiche pourquoi
+      try {
+         control.editionComplete () ;
+         close () ;
+      } catch (Exception e) {
+         Ui.showError (this, e) ;
+      }
    }
 
 }

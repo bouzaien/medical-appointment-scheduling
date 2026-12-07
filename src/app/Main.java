@@ -4,10 +4,23 @@ import controle.PatientsRecord_C;
 import controle.PrescriptionsRecord_C ;
 import controle.DoctorRecord_C;
 import controle.VisitesRecord_C;
-import dao.DBUtil ;
 import javafx.application.Application;
 import javafx.scene.Scene;
+import atlantafx.base.theme.PrimerDark ;
+import atlantafx.base.theme.PrimerLight ;
+import javafx.scene.Parent ;
+import javafx.scene.control.Label ;
+import javafx.scene.control.Tab ;
 import javafx.scene.control.TabPane ;
+import javafx.scene.control.ToggleButton ;
+import javafx.scene.control.ToggleGroup ;
+import javafx.scene.layout.BorderPane ;
+import javafx.scene.layout.Priority ;
+import javafx.scene.layout.Region ;
+import javafx.scene.layout.VBox ;
+import org.kordamp.ikonli.feather.Feather ;
+import org.kordamp.ikonli.javafx.FontIcon ;
+import presentation.Ui ;
 import javafx.stage.Stage;
 import metier.PatientsRecord;
 import presentation.PatientsRecord_P ;
@@ -21,37 +34,97 @@ import presentation.VisitesRecord_P ;
 public class Main extends Application {
 
    public static void main (String [] args) {
-      DBUtil.setBase ("soins") ;
-      DBUtil.setHost ("localhost") ;
-      DBUtil.setNumPort ("5432") ;
-      DBUtil.setUsername ("user") ;
-      DBUtil.setPassword ("usr") ;
       launch (args) ;
    }
 
    @Override
    public void start (Stage primaryStage) throws Exception {
-            
+      primaryStage.setScene (new Scene (buildRoot (primaryStage), 1240, 760)) ;
+      primaryStage.setTitle ("Medical Practice") ;
+      primaryStage.setMinWidth (1040) ;
+      primaryStage.setMinHeight (640) ;
+      primaryStage.show () ;
+   }
+
+   /** Light or dark theme for every window of the app. */
+   public static void setDark (boolean dark) {
+      Application.setUserAgentStylesheet (dark ? new PrimerDark ().getUserAgentStylesheet ()
+            : new PrimerLight ().getUserAgentStylesheet ()) ;
+   }
+
+   /**
+    * Builds the main window content: a sidebar to switch between the four records and,
+    * next to it, one tab per record (the tab headers are hidden: the sidebar replaces them).
+    * Also used by the UI tests, which find the TabPane by its id "tabs".
+    */
+   public static Parent buildRoot (Stage primaryStage) {
+      setDark (false) ;
+
       PatientsRecord_C patientsRecord_C = new PatientsRecord_C (new PatientsRecord (), new PatientsRecord_P (primaryStage)) ;
       DoctorRecord_C doctorsRecord_C = new DoctorRecord_C (new DoctorsRecord (), new DoctorsRecord_P (primaryStage)) ;
       VisitesRecord_C visitesRecord_C = new VisitesRecord_C (new VisitesRecord () , new VisitesRecord_P (primaryStage)) ;
       PrescriptionsRecord_C prescriptionsRecord_C = new PrescriptionsRecord_C (new PrescriptionsRecord () , new PrescriptionsRecord_P (primaryStage)) ;
-      // container principal de notre IMH : un TabPane pour accueillir des onglets
-      // idéalement il faudrait faire une classe nommé MedicalRecord chargée de l'ensemble du projet 
-      TabPane peopleTabPane = new TabPane () ;
-      
-      // ajout d'un premier onglet dans le TabPane
-      peopleTabPane.getTabs ().addAll (patientsRecord_C.getPresentation ()) ;
-      peopleTabPane.getTabs ().addAll (doctorsRecord_C.getPresentation());
-      peopleTabPane.getTabs ().addAll (visitesRecord_C.getPresentation ()) ;
-      peopleTabPane.getTabs ().addAll (prescriptionsRecord_C.getPresentation ());
 
-      
-      // association de la scène contenant le container principal en tant que scène de l'application
-      primaryStage.setScene (new Scene (peopleTabPane)) ;
-      primaryStage.setTitle ("Projet - BD IHM") ;
-      primaryStage.setWidth (1200) ;
-      primaryStage.show () ;
+      TabPane tabs = new TabPane () ;
+      tabs.getTabs ().addAll (patientsRecord_C.getPresentation (), doctorsRecord_C.getPresentation (),
+            visitesRecord_C.getPresentation (), prescriptionsRecord_C.getPresentation ()) ;
+      tabs.setId ("tabs") ;
+      tabs.getStyleClass ().add ("app-tabs") ;
+
+      // ---- sidebar ----
+      Label brand = new Label ("Medical Practice", new FontIcon (Feather.HEART)) ;
+      brand.getStyleClass ().add ("brand") ;
+      VBox sidebar = new VBox (4, brand) ;
+      sidebar.getStyleClass ().add ("sidebar") ;
+
+      ToggleGroup nav = new ToggleGroup () ;
+      Feather [] icons = {Feather.USERS, Feather.ACTIVITY, Feather.CALENDAR, Feather.FILE_TEXT} ;
+      for (int i = 0 ; i < tabs.getTabs ().size () ; i++) {
+         Tab tab = tabs.getTabs ().get (i) ;
+         ToggleButton item = new ToggleButton (tab.getText (), new FontIcon (icons [i])) ;
+         item.setId ("nav" + tab.getText ()) ;
+         item.getStyleClass ().add ("nav-item") ;
+         item.setMaxWidth (Double.MAX_VALUE) ;
+         item.setUserData (tab) ;
+         item.setToggleGroup (nav) ;
+         sidebar.getChildren ().add (item) ;
+      }
+      // sidebar and tabs stay in step, whichever one changes
+      nav.selectedToggleProperty ().addListener ((obs, old, now) -> {
+         if (now == null) {
+            nav.selectToggle (old) ;   // one entry is always selected
+         } else {
+            tabs.getSelectionModel ().select ((Tab) now.getUserData ()) ;
+         }
+      }) ;
+      // each screen reloads its list when opened, so a change made elsewhere (a patient renamed,
+      // a visit added) shows up everywhere
+      Runnable [] refresh = {patientsRecord_C::refresh, doctorsRecord_C::refresh, visitesRecord_C::refresh, prescriptionsRecord_C::refresh} ;
+      tabs.getSelectionModel ().selectedItemProperty ().addListener ((obs, old, tab) -> {
+         nav.getToggles ().stream ().filter (t -> t.getUserData () == tab).findFirst ().ifPresent (nav::selectToggle) ;
+         int i = tabs.getTabs ().indexOf (tab) ;
+         if (old != null && i >= 0) {
+            refresh [i].run () ;
+         }
+      }) ;
+      nav.selectToggle (nav.getToggles ().get (0)) ;
+
+      Region spacer = new Region () ;
+      VBox.setVgrow (spacer, Priority.ALWAYS) ;
+      ToggleButton dark = new ToggleButton ("Dark mode", new FontIcon (Feather.MOON)) ;
+      dark.setId ("darkMode") ;
+      dark.getStyleClass ().add ("nav-item") ;
+      dark.setMaxWidth (Double.MAX_VALUE) ;
+      dark.selectedProperty ().addListener ((obs, old, on) -> {
+         setDark (on) ;
+         dark.setText (on ? "Light mode" : "Dark mode") ;
+         dark.setGraphic (new FontIcon (on ? Feather.SUN : Feather.MOON)) ;
+      }) ;
+      sidebar.getChildren ().addAll (spacer, dark) ;
+
+      BorderPane root = new BorderPane (tabs) ;
+      root.setLeft (sidebar) ;
+      root.getStylesheets ().add (Ui.stylesheet ()) ;
+      return root ;
    }
-
 }

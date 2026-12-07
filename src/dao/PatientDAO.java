@@ -134,7 +134,7 @@ public class PatientDAO {
    public List<Patient> findAttachedPatients (Patient parent) throws MedicalRecordException {
       try {
          List<Patient> patients = new ArrayList<> () ;
-         String sql = "select * from patient where rattachement=? order by nom" ;
+         String sql = "select * from patient where rattachement=? order by nom, prenom, patient_id" ;
          Connection conn = DBUtil.getConnection () ;
          PreparedStatement ps = conn.prepareStatement (sql) ;
          ps.setString (1, parent.getSocialSecurityNumber ()) ;
@@ -162,7 +162,7 @@ public class PatientDAO {
    public List<Patient> findAll () throws MedicalRecordException {
       try {
          List<Patient> patients = new ArrayList<> () ;
-         String sql = "select * from patient order by nom" ;
+         String sql = "select * from patient order by nom, prenom, patient_id" ;
          Connection conn = DBUtil.getConnection () ;
          PreparedStatement ps = conn.prepareStatement (sql) ;
          ResultSet rs = ps.executeQuery () ;
