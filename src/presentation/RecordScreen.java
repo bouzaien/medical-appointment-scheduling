@@ -42,6 +42,13 @@ public class RecordScreen {
       Ikon icon ;
       Function<String, Node> row ;           // how a list item looks
       Function<String, String> describe ;    // "Ellen Dempsey", for the delete confirmation
+      java.util.Comparator<String> order ;   // null keeps the record's own order
+
+      /** Lists the items in this order instead (e.g. newest first). */
+      public Spec order (java.util.Comparator<String> order) {
+         this.order = order ;
+         return this ;
+      }
 
       public Spec (String title, String singular, String plural, Ikon icon,
             Function<String, Node> row, Function<String, String> describe) {
@@ -67,7 +74,7 @@ public class RecordScreen {
 
       // ---- list with search (filtered, then sorted) ----
       FilteredList<String> filtered = new FilteredList<String> (items, s -> true) ;
-      SortedList<String> sorted = new SortedList<String> (filtered) ;
+      SortedList<String> sorted = new SortedList<String> (filtered, spec.order) ;
       list = new ListView<String> (sorted) ;
       list.setId ("list") ;
       list.getStyleClass ().add ("record-list") ;
@@ -129,6 +136,30 @@ public class RecordScreen {
          }
       }) ;
 
+      // keyboard shortcuts (handled in Main), named in the tooltips
+      newButton.setTooltip (new javafx.scene.control.Tooltip ("New " + spec.singular + " (" + Ui.shortcut ("N") + ")")) ;
+      editButton.setTooltip (new javafx.scene.control.Tooltip ("Edit (Enter)")) ;
+      deleteButton.setTooltip (new javafx.scene.control.Tooltip ("Delete (Delete key)")) ;
+      search.setTooltip (new javafx.scene.control.Tooltip ("Search (" + Ui.shortcut ("F") + ")")) ;
+      list.setOnKeyPressed (e -> {
+         if (list.getSelectionModel ().isEmpty ()) {
+            return ;
+         }
+         if (e.getCode () == javafx.scene.input.KeyCode.ENTER && ! editButton.isDisabled ()) {
+            editButton.fire () ;
+            e.consume () ;
+         } else if ((e.getCode () == javafx.scene.input.KeyCode.DELETE || e.getCode () == javafx.scene.input.KeyCode.BACK_SPACE)
+               && ! deleteButton.isDisabled ()) {
+            deleteButton.fire () ;
+            e.consume () ;
+         }
+      }) ;
+      list.setOnMouseClicked (e -> {
+         if (e.getClickCount () == 2 && ! list.getSelectionModel ().isEmpty () && ! editButton.isDisabled ()) {
+            editButton.fire () ;
+         }
+      }) ;
+
       Region spacer = new Region () ;
       HBox.setHgrow (spacer, Priority.ALWAYS) ;
       HBox header = new HBox (12, new VBox (2, title, count), spacer, search, editButton, deleteButton, newButton) ;
@@ -171,8 +202,11 @@ public class RecordScreen {
 
    // ---- list rows ------------------------------------------------------------------------
 
-   /** A row for a person: avatar with initials, then the name. */
+   /** A row for a person: avatar with initials, then the name, always shown "First Last". */
    public static Node personRow (String name, boolean lastFirst, String secondary) {
+      if (lastFirst) {
+         name = Ui.flip (name) ;
+      }
       Label primary = new Label (name) ;
       primary.getStyleClass ().add ("row-primary") ;
       VBox text = new VBox (1, primary) ;
@@ -182,7 +216,7 @@ public class RecordScreen {
          text.getChildren ().add (sub) ;
       }
       text.setAlignment (Pos.CENTER_LEFT) ;
-      HBox row = new HBox (12, Ui.avatar (name, Ui.initials (name, lastFirst), 32), text) ;
+      HBox row = new HBox (12, Ui.avatar (name, Ui.initials (name, false), 32), text) ;
       row.setAlignment (Pos.CENTER_LEFT) ;
       return row ;
    }

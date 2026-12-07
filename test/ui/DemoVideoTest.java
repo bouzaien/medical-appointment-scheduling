@@ -83,7 +83,7 @@ class DemoVideoTest extends AppTest {
             pause(1500);
             openTab("Patients");
             pause(700);
-            clickOn("Dempsey Ellen");
+            clickOn("Ellen Dempsey");
             pause(2200);
         } finally {
             rec.stop();

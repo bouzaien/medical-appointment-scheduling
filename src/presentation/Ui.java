@@ -198,6 +198,26 @@ public final class Ui {
 
    // ---- edit dialogs ---------------------------------------------------------------------
 
+   /** "Ctrl+N" (or "⌘N" on a Mac), as the platform writes shortcuts. */
+   public static String shortcut (String key) {
+      return javafx.scene.input.KeyCombination.keyCombination ("Shortcut+" + key).getDisplayText () ;
+   }
+
+   /** A drop-down of people: the record keeps "Last First", the list shows "First Last". */
+   public static void personChoice (javafx.scene.control.ChoiceBox<String> choice) {
+      choice.setConverter (new StringConverter<String> () {
+         @Override
+         public String toString (String lastFirst) {
+            return lastFirst == null ? "" : flip (lastFirst) ;
+         }
+
+         @Override
+         public String fromString (String s) {
+            return s ;
+         }
+      }) ;
+   }
+
    private static final String HEADING = "ui.heading" ;
    private static final String ERROR = "ui.error" ;
    public static final String EDIT_DIALOG = "ui.editDialog" ;
@@ -250,13 +270,50 @@ public final class Ui {
          if (field instanceof Region) {
             ((Region) field).setMaxWidth (Double.MAX_VALUE) ;
          }
-         if (field instanceof DatePicker) {
-            dayMonthYear ((DatePicker) field) ;
-         }
          Label label = new Label (l) ;
          label.getStyleClass ().add ("field-label") ;
          label.setLabelFor (field) ;
-         form.add (new VBox (6, label, field), i % 2, i / 2) ;
+         VBox cell = new VBox (6, label, field) ;
+         if (field instanceof DatePicker) {
+            DatePicker picker = (DatePicker) field ;
+            dayMonthYear (picker) ;
+            // the date as the cards show it ("2 Jan 2018"), so typed and shown dates match
+            Label readable = new Label () ;
+            readable.getStyleClass ().addAll (Styles.TEXT_MUTED, Styles.TEXT_SMALL) ;
+            readable.textProperty ().bind (javafx.beans.binding.Bindings.createStringBinding (
+                  () -> picker.getValue () == null ? "" : date (picker.getValue ()), picker.valueProperty ())) ;
+            cell.getChildren ().add (readable) ;
+         }
+         // a field emptied by the user is pointed out as soon as focus leaves it, not only after Save
+         if (field instanceof javafx.scene.control.TextInputControl || field instanceof DatePicker) {
+            Label hint = new Label () ;
+            hint.getStyleClass ().addAll (Styles.DANGER, Styles.TEXT_SMALL) ;
+            hint.setManaged (false) ;
+            hint.setVisible (false) ;
+            cell.getChildren ().add (hint) ;
+            // only once the user has typed in it: tabbing through, or clicking Cancel, flags nothing
+            boolean [] touched = {false} ;
+            field.focusedProperty ().addListener ((obs, was, now) -> {
+               if (was && ! now && touched [0]) {
+                  boolean blank = field instanceof DatePicker
+                        ? ((DatePicker) field).getValue () == null && ((DatePicker) field).getEditor ().getText ().isBlank ()
+                        : ((javafx.scene.control.TextInputControl) field).getText () == null
+                              || ((javafx.scene.control.TextInputControl) field).getText ().isBlank () ;
+                  markField (field, hint, blank ? l + " is empty" : null) ;
+               }
+            }) ;
+            javafx.beans.value.ObservableValue<?> value = field instanceof DatePicker
+                  ? ((DatePicker) field).valueProperty () : ((javafx.scene.control.TextInputControl) field).textProperty () ;
+            value.addListener ((obs, old, now) -> {
+               if (field.isFocused ()) {
+                  touched [0] = true ;
+               }
+               if (hint.isVisible ()) {
+                  markField (field, hint, null) ;   // clears as soon as the user types
+               }
+            }) ;
+         }
+         form.add (cell, i % 2, i / 2) ;
          i++ ;
       }
 
@@ -288,6 +345,16 @@ public final class Ui {
       dialog.getProperties ().put (HEADING, heading) ;
       dialog.getProperties ().put (ERROR, error) ;
       dialog.getProperties ().put (EDIT_DIALOG, Boolean.TRUE) ;
+   }
+
+   private static void markField (Node field, Label hint, String message) {
+      field.pseudoClassStateChanged (javafx.css.PseudoClass.getPseudoClass ("danger"), message != null) ;
+      hint.setText (message) ;
+      hint.setVisible (message != null) ;
+      hint.setManaged (message != null) ;
+      if (field.getScene () != null && field.getScene ().getWindow () instanceof Stage) {
+         ((Stage) field.getScene ().getWindow ()).sizeToScene () ;
+      }
    }
 
    /** Dates typed and shown as day/month/year (31/12/2024), not in the US order. */

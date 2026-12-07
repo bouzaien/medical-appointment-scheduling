@@ -57,8 +57,18 @@ public class Main extends Application {
     * next to it, one tab per record (the tab headers are hidden: the sidebar replaces them).
     * Also used by the UI tests, which find the TabPane by its id "tabs".
     */
+   /** True when the system is set to dark mode. */
+   static boolean systemDark () {
+      try {
+         return javafx.application.Platform.getPreferences ().getColorScheme () == javafx.application.ColorScheme.DARK ;
+      } catch (RuntimeException | Error e) {
+         return false ;
+      }
+   }
+
    public static Parent buildRoot (Stage primaryStage) {
-      setDark (false) ;
+      boolean startDark = systemDark () ;
+      setDark (startDark) ;
 
       PatientsRecord_C patientsRecord_C = new PatientsRecord_C (new PatientsRecord (), new PatientsRecord_P (primaryStage)) ;
       DoctorRecord_C doctorsRecord_C = new DoctorRecord_C (new DoctorsRecord (), new DoctorsRecord_P (primaryStage)) ;
@@ -120,11 +130,40 @@ public class Main extends Application {
          dark.setText (on ? "Light mode" : "Dark mode") ;
          dark.setGraphic (new FontIcon (on ? Feather.SUN : Feather.MOON)) ;
       }) ;
+      dark.setSelected (startDark) ;   // starts from the system setting; the switch overrides it
       sidebar.getChildren ().addAll (spacer, dark) ;
 
       BorderPane root = new BorderPane (tabs) ;
       root.setLeft (sidebar) ;
       root.getStylesheets ().add (Ui.stylesheet ()) ;
+
+      // keyboard shortcuts: Ctrl+1..4 switch screens, Ctrl+N new record, Ctrl+F search
+      // (Enter and Delete on the list are handled by each screen)
+      for (int i = 0 ; i < nav.getToggles ().size () ; i++) {
+         ToggleButton item = (ToggleButton) nav.getToggles ().get (i) ;
+         item.setTooltip (new javafx.scene.control.Tooltip (item.getText () + " (" + Ui.shortcut (String.valueOf (i + 1)) + ")")) ;
+      }
+      root.sceneProperty ().addListener ((obs, old, scene) -> {
+         if (scene == null) {
+            return ;
+         }
+         for (int i = 0 ; i < nav.getToggles ().size () ; i++) {
+            javafx.scene.control.Toggle t = nav.getToggles ().get (i) ;
+            scene.getAccelerators ().put (javafx.scene.input.KeyCombination.keyCombination ("Shortcut+" + (i + 1)), () -> nav.selectToggle (t)) ;
+         }
+         scene.getAccelerators ().put (javafx.scene.input.KeyCombination.keyCombination ("Shortcut+N"), () -> {
+            javafx.scene.Node b = tabs.getSelectionModel ().getSelectedItem ().getContent ().lookup ("#new") ;
+            if (b instanceof javafx.scene.control.Button && ! b.isDisabled ()) {
+               ((javafx.scene.control.Button) b).fire () ;
+            }
+         }) ;
+         scene.getAccelerators ().put (javafx.scene.input.KeyCombination.keyCombination ("Shortcut+F"), () -> {
+            javafx.scene.Node s = tabs.getSelectionModel ().getSelectedItem ().getContent ().lookup ("#search") ;
+            if (s != null) {
+               s.requestFocus () ;
+            }
+         }) ;
+      }) ;
       return root ;
    }
 }
