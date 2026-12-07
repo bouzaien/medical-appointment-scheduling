@@ -63,8 +63,8 @@ public class Visite_ActiveP extends Stage {
 
       datePicker = new DatePicker () ; datePicker.setId ("datePicker") ;
       priceField = new TextField () ; priceField.setId ("priceField") ;
-      patientChoice = new ChoiceBox<String> () ; patientChoice.setId ("patientChoice") ;
-      doctorChoice = new ChoiceBox<String> () ; doctorChoice.setId ("doctorChoice") ;
+      patientChoice = new ChoiceBox<String> () ; patientChoice.setId ("patientChoice") ; Ui.personChoice (patientChoice) ;
+      doctorChoice = new ChoiceBox<String> () ; doctorChoice.setId ("doctorChoice") ; Ui.personChoice (doctorChoice) ;
      
       
 

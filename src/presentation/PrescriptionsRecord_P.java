@@ -29,7 +29,8 @@ public class PrescriptionsRecord_P extends Tab {
    private static final RecordScreen.Spec SPEC = new RecordScreen.Spec ("Prescriptions", "prescription", "prescriptions", Feather.FILE_TEXT,
          item -> RecordScreen.iconRow (Feather.FILE_TEXT, Ui.capitalize (Ui.after (item, ": ")),
                Ui.after (Ui.before (item, ": "), " - ") + " \u00b7 " + Ui.isoDate (Ui.before (item, " - "))),
-         item -> "the prescription of " + Ui.after (item, ": ") + " for " + Ui.after (Ui.before (item, ": "), " - ")) ;
+         item -> "the prescription of " + Ui.after (item, ": ") + " for " + Ui.after (Ui.before (item, ": "), " - "))
+         .order (java.util.Comparator.<String>reverseOrder ()) ;   // newest first
 
    //-------------------------------------------------------------------------------------
    // (re)builds the screen with the given list; called again by the controller after each change

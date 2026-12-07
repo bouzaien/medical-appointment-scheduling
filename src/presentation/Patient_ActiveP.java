@@ -88,7 +88,7 @@ public class Patient_ActiveP extends Stage {
       patientPane.addRow (3, lastNameTitle, lastNameField);
       patientPane.addRow (4, firstNameTitle, firstNameField);
       
-      attachmentChoice = new ChoiceBox<String> () ; attachmentChoice.setId ("attachmentChoice") ;
+      attachmentChoice = new ChoiceBox<String> () ; attachmentChoice.setId ("attachmentChoice") ; Ui.personChoice (attachmentChoice) ;
 
       attachmentChoice.getSelectionModel ().select (currentAttachmentIndex) ;
       attachmentChoice.getSelectionModel ().selectedItemProperty().addListener (new ChangeListener<String> () {
@@ -101,7 +101,7 @@ public class Patient_ActiveP extends Stage {
 
       patientPane.addRow (5, attachmentTitle, attachmentChoice) ;
       
-      referentDoctorChoice = new ChoiceBox<String> () ; referentDoctorChoice.setId ("referentDoctorChoice") ;
+      referentDoctorChoice = new ChoiceBox<String> () ; referentDoctorChoice.setId ("referentDoctorChoice") ; Ui.personChoice (referentDoctorChoice) ;
       referentDoctorChoice.getSelectionModel ().select (currentReferentDoctorIndex) ;
       //Un ChangeListener est un objet qui peut être ajouté à n'importe quelle propriété de n'importe quel objet.
       //Il permet de détecter un changement de cette propriété et de déclencher une action lors de ce changement.

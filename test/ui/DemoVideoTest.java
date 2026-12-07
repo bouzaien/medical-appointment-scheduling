@@ -44,7 +44,7 @@ class DemoVideoTest extends AppTest {
             // find a patient and fix her first name
             slowWrite("search", "knight");
             pause(800);
-            clickOn("Knight Isaiah");
+            clickOn("Isaiah Knight");
             pause(1500);
             press("edit");
             pause(900);
@@ -58,7 +58,7 @@ class DemoVideoTest extends AppTest {
             // doctors and visits
             openTab("Doctors");
             pause(700);
-            clickOn("Torres Callie");
+            clickOn("Callie Torres");
             pause(1800);
             openTab("Visits");
             pause(700);
@@ -83,7 +83,7 @@ class DemoVideoTest extends AppTest {
             pause(1500);
             openTab("Patients");
             pause(700);
-            clickOn("Dempsey Ellen");
+            clickOn("Ellen Dempsey");
             pause(2200);
         } finally {
             rec.stop();

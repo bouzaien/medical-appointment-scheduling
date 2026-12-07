@@ -27,7 +27,8 @@ public class VisitesRecord_P extends Tab {
 
    private static final RecordScreen.Spec SPEC = new RecordScreen.Spec ("Visits", "visit", "visits", Feather.CALENDAR,
          item -> RecordScreen.personRow (Ui.after (item, ": "), false, Ui.isoDate (Ui.before (item, ": "))),
-         item -> "the visit of " + Ui.after (item, ": ") + " on " + Ui.isoDate (Ui.before (item, ": "))) ;
+         item -> "the visit of " + Ui.after (item, ": ") + " on " + Ui.isoDate (Ui.before (item, ": ")))
+         .order (java.util.Comparator.<String>reverseOrder ()) ;   // newest first
 
    //-------------------------------------------------------------------------------------
    // (re)builds the screen with the given list; called again by the controller after each change
